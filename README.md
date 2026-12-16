@@ -2,6 +2,10 @@
 
 Bring any Meebit into Blender or Unreal Engine by its token number.
 
+**[MeebMouth](#meebmouth) is for Human Meebits only.** Use it only with a Human Meebit you own
+or one explicitly made available for public use. Public use is noncommercial. The kit grants no
+commercial licence for any Meebit you don't own.
+
 ![Five Meebits rendered by the kit with the house look](docs/images/lineup.png)
 
 Type a number and you get that Meebit at the right scale, with its own materials, in the standard
@@ -13,6 +17,7 @@ image in this README was rendered by the kit itself.
 | Where | What |
 |---|---|
 | [`blender/meebits_kit`](blender/meebits_kit) | The Blender add-on (Blender 4.2 or newer, tested on 5.2) |
+| [MeebMouth](blender/meebits_kit/MeebMouth.md) | Speech, blinks and lip sync for Human Meebits only, in Blender 5.2 or newer |
 | [`unreal`](unreal) | The Unreal Engine importer (tested on 5.9) |
 | [`blender/meebits_kit/motions`](blender/meebits_kit/motions) | Bailey's 23 motions, as plain JSON any engine can read |
 | [`tools/render.py`](tools/render.py) | Renders Meebits with the house look from the command line |
@@ -23,14 +28,16 @@ image in this README was rendered by the kit itself.
 
 ### Install
 
-1. Build the add-on zip:
+1. [Download the Blender extension](https://github.com/MeebCo/meebits-kit/releases/download/v0.2.0/meebits_kit-0.2.0.zip)
+   or build it from the repository root with Blender 5.2 or newer.
 
    ```bash
+   mkdir -p dist
    blender --command extension build --source-dir blender/meebits_kit --output-dir dist
    ```
 
 2. In Blender, go to Edit > Preferences > Get Extensions, open the menu in the top right corner, choose
-   Install from Disk and pick `dist/meebits_kit-0.1.0.zip`.
+   Install from Disk and pick `meebits_kit-0.2.0.zip`.
 3. Turn on Allow Online Access under Preferences > System. The kit downloads each Meebit from the MeebCo
    CDN the first time you load it and keeps a copy, so the second load works offline.
 
@@ -53,6 +60,24 @@ Open the sidebar in the 3D view (N) and find the Meebits tab.
 The rig is still a normal armature, so you can pose it by hand or animate it from there.
 
 ![Meebit 8506 with the house look](docs/images/08506.png)
+
+### MeebMouth
+
+**Human Meebits only, in Blender 5.2 or newer.** Use only a Human Meebit you own or one
+explicitly made available for public use. Public use is noncommercial. Being able to download
+a model does not give you permission to use it. See [Rights](#rights).
+
+Bailey built MeebMouth for MeebCo. The Geometry Nodes modifier opens a mouth in the head,
+moves the teeth and tongue and animates the eyelids. The original model stays intact.
+
+1. Load your Human Meebit and leave its rig selected in Object Mode.
+2. Open **Meebits > MeebMouth | Humans only** in the sidebar and click **Add MeebMouth**.
+3. Press Play for automatic speech and blinks. For a recording, set the playhead to the
+   start of the line and choose **Import Rhubarb JSON**. Add the audio separately.
+
+[MeebMouth guide and example](blender/meebits_kit/MeebMouth.md) covers the manual controls,
+the sound to shape mapping and how to time a line of dialogue. The Unreal importer loads the
+original model without this Blender modifier.
 
 ### From the command line
 
@@ -190,12 +215,16 @@ The rig uses the UE5 mannequin's 87 bone names. We haven't tested mannequin anim
 
 ## Rights
 
-The MIT licence in this repo covers the kit's code and Bailey's motions, and nothing else. The Meebit
-models are not part of this repo: the kit downloads them from the MeebCo CDN, and they stay under the
-[Meebits NFT License Terms](https://meebits.com/legal/license). Use your Meebits as those terms allow.
-This kit doesn't grant any new rights to the models or to the renders you make of them.
+The MIT licence covers the kit's code, Bailey's motions and the MeebMouth node group.
+The Meebit models and artwork remain subject to the
+[Meebits NFT License Terms](https://meebits.com/legal/license).
 
-The motions were made by Bailey for MeebCo and are under the same MIT licence as the code.
+**MeebMouth is intended only for Human Meebits you own or Human Meebits explicitly made
+available for public use.** If you don't own the Meebit, check for express permission for
+public use before using it. Public use is noncommercial only. Neither public availability
+nor this kit gives you a commercial licence for a Meebit you don't own. If you own the
+Meebit, your rights come from the Meebits NFT License Terms. The kit adds no rights to
+the artwork or your renders.
 
 The Earth in the wallpaper capsule uses NASA's Blue Marble, Black Marble and GEBCO relief maps (NASA
 Visible Earth and Earth Observatory). They aren't in this repo either: the kit downloads them from NASA.
@@ -203,4 +232,4 @@ Credit NASA if you share an image that shows the Earth.
 
 ## Licence
 
-[MIT](LICENSE), for the code and the motions.
+[MIT](LICENSE), for the code, the motions and MeebMouth.

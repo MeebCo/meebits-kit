@@ -4,5 +4,6 @@ __pycache__/
 .DS_Store
 *.glb
 *.blend
+!blender/meebits_kit/assets/MeebMouth.blend
 *.blend1
 .env*

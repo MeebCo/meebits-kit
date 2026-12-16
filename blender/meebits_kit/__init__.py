@@ -3,9 +3,9 @@
 The panel lives in the 3D view's sidebar (N), in the Meebits tab.
 """
 import bpy
-from bpy.props import BoolProperty, EnumProperty, IntProperty, PointerProperty
+from bpy.props import BoolProperty, EnumProperty, IntProperty, PointerProperty, StringProperty
 
-from . import core, look, motion
+from . import core, look, motion, mouth
 
 MOTIONS = [(n, n, f"Bailey's {n.rstrip('0123456789')} motion") for n in motion.names()]
 
@@ -121,6 +121,97 @@ class MEEBITS_OT_stop(bpy.types.Operator):
         return {"FINISHED"} if rigs else {"CANCELLED"}
 
 
+class MEEBITS_OT_mouth(bpy.types.Operator):
+    """Add MeebMouth to a Human Meebit you own or one available for noncommercial public use"""
+    bl_idname = "meebits.mouth"
+    bl_label = "Add MeebMouth"
+    bl_options = {"REGISTER", "UNDO"}
+
+    def execute(self, context):
+        rigs = selected_meebits(context)
+        if len(rigs) != 1 or context.mode != "OBJECT":
+            self.report({"WARNING"}, "Select one Human Meebit in Object Mode")
+            return {"CANCELLED"}
+        try:
+            mouth.add(rigs[0])
+        except (core.MeebitError, OSError, RuntimeError) as exc:
+            self.report({"ERROR"}, str(exc))
+            return {"CANCELLED"}
+        return {"FINISHED"}
+
+
+class MEEBITS_OT_lip_sync(bpy.types.Operator):
+    """Import Rhubarb mouth cues for one Human Meebit, replacing its Viseme Index keys"""
+    bl_idname = "meebits.lip_sync"
+    bl_label = "Import Rhubarb JSON"
+    bl_options = {"REGISTER", "UNDO"}
+
+    filepath: StringProperty(subtype="FILE_PATH")
+    filter_glob: StringProperty(default="*.json", options={"HIDDEN"})
+    start: IntProperty(name="Start frame", default=1)
+
+    def invoke(self, context, event):
+        self.start = context.scene.frame_current
+        context.window_manager.fileselect_add(self)
+        return {"RUNNING_MODAL"}
+
+    def execute(self, context):
+        rigs = selected_meebits(context)
+        if len(rigs) != 1 or context.mode != "OBJECT":
+            self.report({"WARNING"}, "Select one Human Meebit in Object Mode")
+            return {"CANCELLED"}
+        try:
+            mouth.lip_sync(rigs[0], mouth.read_cues(self.filepath), self.start)
+        except (core.MeebitError, OSError, RuntimeError) as exc:
+            self.report({"ERROR"}, str(exc))
+            return {"CANCELLED"}
+        self.report({"INFO"}, f"Mouth keys imported. Start your audio at frame {self.start}")
+        return {"FINISHED"}
+
+
+class VIEW3D_PT_meebmouth(bpy.types.Panel):
+    bl_label = "MeebMouth | Humans only"
+    bl_space_type = "VIEW_3D"
+    bl_region_type = "UI"
+    bl_category = "Meebits"
+    bl_parent_id = "VIEW3D_PT_meebits"
+
+    def draw(self, context):
+        col = self.layout.column(align=True)
+        col.label(text="Human Meebits only", icon="INFO")
+        col.label(text="Use one you own or one")
+        col.label(text="approved for public use.")
+        col.label(text="Public use is noncommercial.")
+        col.label(text="No commercial rights to")
+        col.label(text="Meebits you don’t own.")
+        col.operator("wm.url_open", text="Meebits NFT License", icon="URL").url = (
+            "https://meebits.com/legal/license")
+        col.separator()
+        if bpy.app.version < (5, 2, 0):
+            col.label(text="Requires Blender 5.2+", icon="INFO")
+            return
+        rigs = selected_meebits(context)
+        if len(rigs) != 1 or context.mode != "OBJECT":
+            col.label(text="Select one rig in Object Mode")
+            return
+        mod = mouth.existing(rigs[0])
+        if mod:
+            mode = mouth.socket(mod, "Mouth Mode")
+            col.prop(mode, "value", text="Mode")
+            if mode.value == "Manual":
+                for name in ("MBP", "EE", "EH", "AA", "AO", "OO", "FV", "L", "Smirk"):
+                    col.prop(mouth.socket(mod, name), "value", text=name, slider=True)
+            if mode.value == "Viseme Index":
+                col.prop(mouth.socket(mod, "Viseme Index"), "value", text="Shape")
+            blink = mouth.socket(mod, "Blink Mode")
+            col.prop(blink, "value", text="Blinks")
+            if blink.value == "Manual":
+                col.prop(mouth.socket(mod, "Blink"), "value", text="Blink", slider=True)
+        else:
+            col.operator(MEEBITS_OT_mouth.bl_idname)
+        col.operator(MEEBITS_OT_lip_sync.bl_idname, icon="IMPORT")
+
+
 class MEEBITS_OT_house_look(bpy.types.Operator):
     """Add the house look: AgX, a sky, a warm sun, a floor and an eye-level camera framing every Meebit"""
     bl_idname = "meebits.house_look"
@@ -165,7 +256,8 @@ class VIEW3D_PT_meebits(bpy.types.Panel):
 
 
 classes = (MeebitsKitSettings, MEEBITS_OT_load, MEEBITS_OT_pose, MEEBITS_OT_motion, MEEBITS_OT_stop,
-           MEEBITS_OT_house_look, VIEW3D_PT_meebits)
+           MEEBITS_OT_house_look, MEEBITS_OT_mouth, MEEBITS_OT_lip_sync,
+           VIEW3D_PT_meebits, VIEW3D_PT_meebmouth)
 
 
 def register():

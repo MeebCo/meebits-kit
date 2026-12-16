@@ -20,7 +20,11 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-This licence covers everything in this repository: the code and the motion files
-in blender/meebits_kit/motions, made by Bailey for MeebCo. It does not cover the
-Meebit models the code downloads, which stay under the Meebits NFT License Terms
-(https://meebits.com/legal/license); see "Rights" in README.md.
+This licence covers the code, the motion files and the MeebMouth node group
+and its supporting groups and materials. Bailey made the motions and
+MeebMouth for MeebCo. This licence does not cover Meebit models or artwork.
+
+MeebMouth is intended for Human Meebits only. Use a Human Meebit you own
+or one explicitly made available for public use. Public use is noncommercial.
+No commercial licence for a Meebit you do not own is granted by the kit.
+See the Meebits NFT License Terms at https://meebits.com/legal/license.
