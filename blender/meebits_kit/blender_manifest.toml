@@ -1,7 +1,7 @@
 schema_version = "1.0.0"
 
 id = "meebits_kit"
-version = "0.2.0"
+version = "0.2.1"
 name = "Meebits Kit"
 tagline = "Load any Meebit by token number, posed and ready to render"
 maintainer = "MeebCo"

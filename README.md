@@ -2,9 +2,9 @@
 
 Bring any Meebit into Blender or Unreal Engine by its token number.
 
-**[MeebMouth](#meebmouth) is for Human Meebits only.** Use it only with a Human Meebit you own
-or one explicitly made available for public use. Public use is noncommercial. The kit grants no
-commercial licence for any Meebit you don't own.
+**[MeebMouth](#meebmouth) is for Human Meebits only.**
+You may not use a Meebit commercially unless you own it or have a valid licence from
+its holder covering that use. **Public use is noncommercial only.**
 
 ![Five Meebits rendered by the kit with the house look](docs/images/lineup.png)
 
@@ -28,7 +28,7 @@ image in this README was rendered by the kit itself.
 
 ### Install
 
-1. [Download the Blender extension](https://github.com/MeebCo/meebits-kit/releases/download/v0.2.0/meebits_kit-0.2.0.zip)
+1. [Download the Blender extension](https://github.com/MeebCo/meebits-kit/releases/download/v0.2.1/meebits_kit-0.2.1.zip)
    or build it from the repository root with Blender 5.2 or newer.
 
    ```bash
@@ -37,7 +37,7 @@ image in this README was rendered by the kit itself.
    ```
 
 2. In Blender, go to Edit > Preferences > Get Extensions, open the menu in the top right corner, choose
-   Install from Disk and pick `meebits_kit-0.2.0.zip`.
+   Install from Disk and pick `meebits_kit-0.2.1.zip`.
 3. Turn on Allow Online Access under Preferences > System. The kit downloads each Meebit from the MeebCo
    CDN the first time you load it and keeps a copy, so the second load works offline.
 
@@ -63,9 +63,9 @@ The rig is still a normal armature, so you can pose it by hand or animate it fro
 
 ### MeebMouth
 
-**Human Meebits only, in Blender 5.2 or newer.** Use only a Human Meebit you own or one
-explicitly made available for public use. Public use is noncommercial. Being able to download
-a model does not give you permission to use it. See [Rights](#rights).
+**Human Meebits only, in Blender 5.2 or newer.** Use a Meebit you own, one the holder has
+licensed to you for your project or one explicitly available for noncommercial public use.
+Check the [artwork rights](#rights) before you start.
 
 Bailey built MeebMouth for MeebCo. The Geometry Nodes modifier opens a mouth in the head,
 moves the teeth and tongue and animates the eyelids. The original model stays intact.
@@ -219,12 +219,20 @@ The MIT licence covers the kit's code, Bailey's motions and the MeebMouth node g
 The Meebit models and artwork remain subject to the
 [Meebits NFT License Terms](https://meebits.com/legal/license).
 
-**MeebMouth is intended only for Human Meebits you own or Human Meebits explicitly made
-available for public use.** If you don't own the Meebit, check for express permission for
-public use before using it. Public use is noncommercial only. Neither public availability
-nor this kit gives you a commercial licence for a Meebit you don't own. If you own the
-Meebit, your rights come from the Meebits NFT License Terms. The kit adds no rights to
-the artwork or your renders.
+**Unauthorized commercial use of a Meebit is prohibited.** For each Human Meebit in your
+project, check which permission applies.
+
+- **You own it.** You may use it commercially and license others to use it under the
+  [Meebits NFT License Terms](https://meebits.com/legal/license).
+- **You have a licence from the holder.** Use the Meebit only as that licence allows.
+  A holder can hire an animator or license a brand to use their Meebit in a campaign.
+- **It is explicitly available for public use.** Follow the public-use terms.
+  Public use is noncommercial only. It does not authorize ads, sponsorships, brand
+  promotions, paid client work, merchandise or monetized content. This includes ads
+  that are free to watch.
+
+If none of these permissions applies, do not use the Meebit. Downloading a model,
+animating it with MeebMouth or modifying it with AI gives you no rights to the artwork.
 
 The Earth in the wallpaper capsule uses NASA's Blue Marble, Black Marble and GEBCO relief maps (NASA
 Visible Earth and Earth Observatory). They aren't in this repo either: the kit downloads them from NASA.

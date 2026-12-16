@@ -122,7 +122,7 @@ class MEEBITS_OT_stop(bpy.types.Operator):
 
 
 class MEEBITS_OT_mouth(bpy.types.Operator):
-    """Add MeebMouth to a Human Meebit you own or one available for noncommercial public use"""
+    """Human Meebits only. Commercial use requires ownership or a licence from the holder"""
     bl_idname = "meebits.mouth"
     bl_label = "Add MeebMouth"
     bl_options = {"REGISTER", "UNDO"}
@@ -179,11 +179,12 @@ class VIEW3D_PT_meebmouth(bpy.types.Panel):
     def draw(self, context):
         col = self.layout.column(align=True)
         col.label(text="Human Meebits only", icon="INFO")
-        col.label(text="Use one you own or one")
-        col.label(text="approved for public use.")
+        col.label(text="Use only with permission.")
         col.label(text="Public use is noncommercial.")
-        col.label(text="No commercial rights to")
-        col.label(text="Meebits you don’t own.")
+        col.label(text="For commercial use, you")
+        col.label(text="must own the Meebit or")
+        col.label(text="have a licence from its holder")
+        col.label(text="covering that use.")
         col.operator("wm.url_open", text="Meebits NFT License", icon="URL").url = (
             "https://meebits.com/legal/license")
         col.separator()

@@ -1,8 +1,8 @@
 """Bailey's MeebMouth for Blender 5.2+. Intended for Human Meebits only.
 
-Use a Human Meebit you own or one explicitly made available for public use.
-Public use is noncommercial. The kit gives you no commercial rights to a
-Meebit you don't own. See the Meebits NFT License Terms in the README.
+Use a Human Meebit you own, one licensed to you by its holder for your use
+or one explicitly available for noncommercial public use. Commercial use
+requires ownership or a valid holder licence covering that use.
 """
 import json
 import math
