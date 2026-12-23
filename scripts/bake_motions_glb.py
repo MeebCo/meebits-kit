@@ -231,6 +231,7 @@ def inspect_glb_header(path: str) -> dict[str, Any]:
     animations = gltf.get("animations", [])
     anim_names = [a.get("name", "") for a in animations]
     duration = 0.0
+    start_time = None
     channel_count = 0
     if animations:
         a0 = animations[0]
@@ -239,6 +240,9 @@ def inspect_glb_header(path: str) -> dict[str, Any]:
         accessors = gltf.get("accessors", [])
         for s in samplers:
             acc = accessors[s["input"]]
+            if "min" in acc and acc["min"]:
+                lo = float(acc["min"][0])
+                start_time = lo if start_time is None else min(start_time, lo)
             if "max" in acc and acc["max"]:
                 duration = max(duration, float(acc["max"][0]))
 
@@ -250,6 +254,7 @@ def inspect_glb_header(path: str) -> dict[str, Any]:
         "animation_count": len(animations),
         "animation_names": anim_names,
         "channel_count": channel_count,
+        "start_time_s": round(start_time, 4) if start_time is not None else 0.0,
         "duration_s": round(duration, 4),
     }
 
@@ -357,6 +362,7 @@ def _export_armature_glb(rig, out_path: str) -> None:
         export_animations=True,
         export_animation_mode="ACTIONS",
         export_anim_single_armature=True,
+        export_anim_slide_to_zero=True,
         export_bake_animation=True,
         export_force_sampling=True,
         export_frame_step=1,

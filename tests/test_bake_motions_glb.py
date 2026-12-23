@@ -172,6 +172,8 @@ class TestBakeMotionsBlenderSmoke(unittest.TestCase):
                 self.assertEqual(hdr["animation_count"], 1)
                 self.assertEqual(hdr["animation_names"], [entry["motion"]])
                 self.assertEqual(hdr["mesh_count"], 0)
+                self.assertAlmostEqual(hdr["start_time_s"], 0.0, places=4)
+                self.assertAlmostEqual(hdr["duration_s"], entry["duration"], places=3)
 
 
 if __name__ == "__main__":
