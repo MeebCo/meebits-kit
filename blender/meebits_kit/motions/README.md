@@ -96,6 +96,27 @@ forward; the two stair clips play once. Add stairs, books, backpacks and phones 
 | Walk / talking with a partner | [`locomotion_walk_talking_pair_2_people_var_a`](locomotion_walk_talking_pair_2_people_var_a.json) |
 | Walk / texting on a phone | [`locomotion_walk_texting_on_phone_var_a`](locomotion_walk_texting_on_phone_var_a.json) |
 
+### 05 · Gestures & Reactions
+
+These 14 one-shot clips cover standing gestures and reactions.
+
+| Motion | JSON |
+|---|---|
+| Clap | [`gesture_clap_var_a`](gesture_clap_var_a.json) |
+| Facepalm | [`gesture_facepalm_var_a`](gesture_facepalm_var_a.json) |
+| Laugh | [`gesture_laugh_var_a`](gesture_laugh_var_a.json) |
+| Nod yes | [`gesture_nod_yes_var_a`](gesture_nod_yes_var_a.json) |
+| Point (A) | [`gesture_point_var_a`](gesture_point_var_a.json) |
+| Point (B) | [`gesture_point_var_b`](gesture_point_var_b.json) |
+| Shake head no | [`gesture_shake_head_no_var_a`](gesture_shake_head_no_var_a.json) |
+| Shrug | [`gesture_shrug_var_a`](gesture_shrug_var_a.json) |
+| Startled reaction (standing) | [`gesture_startled_shock_reaction_standing_var_a`](gesture_startled_shock_reaction_standing_var_a.json) |
+| Stretch | [`gesture_stretch_var_a`](gesture_stretch_var_a.json) |
+| Thumbs up | [`gesture_thumbs_up_var_a`](gesture_thumbs_up_var_a.json) |
+| Wave hello (A) | [`gesture_wave_hello_var_a`](gesture_wave_hello_var_a.json) |
+| Wave hello (B) | [`gesture_wave_hello_var_b`](gesture_wave_hello_var_b.json) |
+| Yawn | [`gesture_yawn_var_a`](gesture_yawn_var_a.json) |
+
 ## The file format
 
 One JSON file per motion. The 23 official motions were written by
