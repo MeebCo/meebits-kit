@@ -167,6 +167,19 @@ props separately and align them to the performance.
 | Typing on keyboard / desktop mouse | [`computer_typing_on_keyboard_mouse_desktop_var_a`](computer_typing_on_keyboard_mouse_desktop_var_a.json) |
 | Focused laptop typing | [`computer_typing_on_laptop_focused_var_a`](computer_typing_on_laptop_focused_var_a.json) |
 
+### 09 · Props
+
+These five one-shot clips play at 24 fps. They animate the character only; add the handheld or
+worn props separately, and provide a seat for the seated clips.
+
+| Motion | JSON |
+|---|---|
+| Backpack on/off | [`props_backpack_on_off_var_a`](props_backpack_on_off_var_a.json) |
+| Drinking from a bottle or cup (standing) | [`props_drinking_from_bottle_cup_standing_var_a`](props_drinking_from_bottle_cup_standing_var_a.json) |
+| Drinking (seated) | [`props_drinking_seated_var_a`](props_drinking_seated_var_a.json) |
+| Eating a snack (seated) | [`props_eating_a_snack_seated_var_a`](props_eating_a_snack_seated_var_a.json) |
+| Headphones on/off | [`props_headphones_on_off_var_a`](props_headphones_on_off_var_a.json) |
+
 ## The file format
 
 One JSON file per motion. The 23 official motions were written by
