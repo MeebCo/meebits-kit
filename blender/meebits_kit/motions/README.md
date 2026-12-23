@@ -129,6 +129,26 @@ separately for a group conversation.
 | Listening / occasional nods | [`conversation_listening_occasional_nods_var_a`](conversation_listening_occasional_nods_var_a.json) |
 | Talking / casual gestures | [`conversation_talking_casual_gestures_var_a`](conversation_talking_casual_gestures_var_a.json) |
 
+### 07_Classroom
+
+These 12 clips play once at their source rate of 24 fps. The files contain character motion only;
+add the chair, desk, locker, backpack, book or whiteboard your scene needs.
+
+| Motion | Frames |
+|---|---:|
+| [Asleep at desk](classroom_asleep_at_desk_var_a.json) | 192 |
+| [Bored at desk, head on hand](classroom_bored_at_desk_head_on_hand_var_a.json) | 192 |
+| [Looking up at the board, seated](classroom_looking_up_at_the_board_seated_var_a.json) | 192 |
+| [Opening and closing a locker](classroom_opening_closing_locker_var_a.json) | 121 |
+| [Packing up a backpack](classroom_packing_up_backpack_var_a.json) | 169 |
+| [Passing a note](classroom_passing_a_note_var_a.json) | 97 |
+| [Raising a hand, seated](classroom_raise_hand_seated_var_a.json) | 85 |
+| [Reading a book, seated](classroom_reading_a_book_seated_var_a.json) | 240 |
+| [Teacher lecturing with gestures](classroom_teacher_lecturing_gestures_var_a.json) | 240 |
+| [Teacher pacing at the front](classroom_teacher_pacing_at_the_front_var_a.json) | 95 |
+| [Teacher writing on the whiteboard](classroom_teacher_writing_on_whiteboard_var_a.json) | 192 |
+| [Writing notes, seated](classroom_writing_notes_seated_var_a.json) | 192 |
+
 ## The file format
 
 One JSON file per motion. The 23 official motions were written by
