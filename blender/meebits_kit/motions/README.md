@@ -11,6 +11,28 @@ three presenting gestures. Each one comes in three versions, one per Meebit skel
 
 The kit picks the version from the Meebit's arm length, so you never choose it by hand.
 
+## Cascadeur motion catalog
+
+### 01 · Standing Idles
+
+These 13 standing idles play at 24 fps and are marked to loop. Phone and wall props are not included.
+
+| Motion | JSON |
+|---|---|
+| Arms crossed | [`idle_arms_crossed_idle_var_a`](idle_arms_crossed_idle_var_a.json) |
+| Bored fidget | [`idle_bored_fidget_idle_var_a`](idle_bored_fidget_idle_var_a.json) |
+| Hands in pockets (A) | [`idle_hands_in_pockets_idle_var_a`](idle_hands_in_pockets_idle_var_a.json) |
+| Hands in pockets (B) | [`idle_hands_in_pockets_idle_var_b`](idle_hands_in_pockets_idle_var_b.json) |
+| Impatient wait / foot tap and watch check | [`idle_impatient_wait_foot_tap_check_watch_var_a`](idle_impatient_wait_foot_tap_check_watch_var_a.json) |
+| Leaning on a wall | [`idle_leaning_on_wall_idle_var_a`](idle_leaning_on_wall_idle_var_a.json) |
+| Looking around | [`idle_looking_around_idle_var_a`](idle_looking_around_idle_var_a.json) |
+| Neutral breathing | [`idle_neutral_idle_breathing_var_a`](idle_neutral_idle_breathing_var_a.json) |
+| Standing phone call | [`idle_phone_call_standing_var_a`](idle_phone_call_standing_var_a.json) |
+| Standing phone texting | [`idle_texting_on_phone_standing_var_a`](idle_texting_on_phone_standing_var_a.json) |
+| Weight shift (A) | [`idle_weight_shift_idle_var_a`](idle_weight_shift_idle_var_a.json) |
+| Weight shift (B) | [`idle_weight_shift_idle_var_b`](idle_weight_shift_idle_var_b.json) |
+| Weight shift (C) | [`idle_weight_shift_idle_var_c`](idle_weight_shift_idle_var_c.json) |
+
 ## The file format
 
 One JSON file per motion. The 23 official motions were written by
