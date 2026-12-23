@@ -117,6 +117,18 @@ These 14 one-shot clips cover standing gestures and reactions.
 | Wave hello (B) | [`gesture_wave_hello_var_b`](gesture_wave_hello_var_b.json) |
 | Yawn | [`gesture_yawn_var_a`](gesture_yawn_var_a.json) |
 
+### 06 · Conversation
+
+These four clips play once at 24 fps. Each animates one Meebit; stage other speakers
+separately for a group conversation.
+
+| Motion | JSON |
+|---|---|
+| Arguing / animated talk | [`conversation_arguing_animated_talk_var_a`](conversation_arguing_animated_talk_var_a.json) |
+| Background group chat (3–4 people) | [`conversation_group_chat_background_3_4_people_var_a`](conversation_group_chat_background_3_4_people_var_a.json) |
+| Listening / occasional nods | [`conversation_listening_occasional_nods_var_a`](conversation_listening_occasional_nods_var_a.json) |
+| Talking / casual gestures | [`conversation_talking_casual_gestures_var_a`](conversation_talking_casual_gestures_var_a.json) |
+
 ## The file format
 
 One JSON file per motion. The 23 official motions were written by
