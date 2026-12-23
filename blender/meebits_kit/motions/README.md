@@ -73,6 +73,29 @@ These eight transitions play once at 24 fps. Chair props are not included.
 | 90° turn in place, left/right (B) | [`transition_turn_in_place_90_l_r_var_b`](transition_turn_in_place_90_l_r_var_b.json) |
 | Walk start and stop | [`transition_walk_start_stop_var_a`](transition_walk_start_stop_var_a.json) |
 
+### 04 · Locomotion
+
+These 15 clips play at 24 fps. Walks, jogs, runs and sprints loop and can move the character
+forward; the two stair clips play once. Add stairs, books, backpacks and phones separately.
+
+| Motion | JSON |
+|---|---|
+| Jog | [`locomotion_jog_var_a`](locomotion_jog_var_a.json) |
+| Run | [`locomotion_run_var_a`](locomotion_run_var_a.json) |
+| Sprint | [`locomotion_sprint_var_a`](locomotion_sprint_var_a.json) |
+| Stairs down | [`locomotion_stairs_down_var_a`](locomotion_stairs_down_var_a.json) |
+| Stairs up | [`locomotion_stairs_up_var_a`](locomotion_stairs_up_var_a.json) |
+| Walk / thumbs on backpack straps | [`locomotion_walk_backpack_thumbs_on_straps_var_a`](locomotion_walk_backpack_thumbs_on_straps_var_a.json) |
+| Brisk walk / late for class | [`locomotion_walk_brisk_late_for_class_var_a`](locomotion_walk_brisk_late_for_class_var_a.json) |
+| Walk / carrying books | [`locomotion_walk_carrying_books_var_a`](locomotion_walk_carrying_books_var_a.json) |
+| Casual walk (A) | [`locomotion_walk_casual_var_a`](locomotion_walk_casual_var_a.json) |
+| Casual walk (B) | [`locomotion_walk_casual_var_b`](locomotion_walk_casual_var_b.json) |
+| Casual walk (C) | [`locomotion_walk_casual_var_c`](locomotion_walk_casual_var_c.json) |
+| Casual walk (D) | [`locomotion_walk_casual_var_d`](locomotion_walk_casual_var_d.json) |
+| Slow stroll | [`locomotion_walk_slow_stroll_var_a`](locomotion_walk_slow_stroll_var_a.json) |
+| Walk / talking with a partner | [`locomotion_walk_talking_pair_2_people_var_a`](locomotion_walk_talking_pair_2_people_var_a.json) |
+| Walk / texting on a phone | [`locomotion_walk_texting_on_phone_var_a`](locomotion_walk_texting_on_phone_var_a.json) |
+
 ## The file format
 
 One JSON file per motion. The 23 official motions were written by
