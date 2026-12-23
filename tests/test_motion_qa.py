@@ -1,12 +1,15 @@
 import json
 import math
 import os
+import runpy
 import shutil
 import struct
 import subprocess
 import sys
+from argparse import Namespace
 from copy import deepcopy
 from pathlib import Path
+from types import ModuleType
 
 import pytest
 
@@ -208,6 +211,24 @@ def test_cli_rescan_excludes_existing_report(tmp_path, capsys):
         assert qa.main([str(tmp_path), "--json-out", str(report), "--strict"]) == 0
         assert "1 clip(s): 1 PASS, 0 FAIL" in capsys.readouterr().out
         assert [row["path"] for row in json.loads(report.read_text())] == [str(path)]
+
+
+@pytest.mark.parametrize("loop,travel,expected_loop,expected_travel", [
+    (None, False, True, True),
+    (False, False, False, False),
+    (False, True, False, True),
+])
+def test_locomotion_travel_default(tmp_path, monkeypatch, loop, travel, expected_loop, expected_travel):
+    scripts = ROOT / "scripts"
+    monkeypatch.syspath_prepend(str(scripts))
+    monkeypatch.setitem(sys.modules, "bpy", ModuleType("bpy"))
+    converter = runpy.run_path(str(scripts / "import_cascadeur_fbx.py"))
+    path = tmp_path / "anim_locomotion_walk_varA_v_001.fbx"
+    path.write_bytes(converter["FBX_MAGIC"])
+    args = Namespace(input=path, output_dir=tmp_path, name=None, manifest=None,
+                     category="04_Locomotion", loop=loop, travel=travel)
+    [(_, _, _, result_loop, result_travel)] = converter["inputs"](args)
+    assert (result_loop, result_travel) == (expected_loop, expected_travel)
 
 
 def run_blender(*args, env=None):

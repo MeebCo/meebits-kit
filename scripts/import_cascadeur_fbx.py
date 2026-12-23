@@ -93,7 +93,7 @@ def inputs(args):
         category = args.category or (found[0] if found else path.resolve().parent.name)
         cycle = locomotion_cycle(clean_name(path.stem), category)
         loop = args.loop if args.loop is not None else category_key(category) in (STANDING_IDLES, SITTING_IDLES) or cycle
-        yield path, target, category, loop, args.travel or cycle
+        yield path, target, category, loop, args.travel or (cycle and loop)
 
 
 def sample_fbx(path):
