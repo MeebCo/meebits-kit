@@ -13,8 +13,9 @@ The kit picks the version from the Meebit's arm length, so you never choose it b
 
 ## The file format
 
-One JSON file per motion, written by [`tools/export_motions.py`](../../../tools/export_motions.py). It is
-plain data, so you can play these in any engine.
+One JSON file per motion. The 23 official motions were written by
+[`tools/export_motions.py`](../../../tools/export_motions.py). The format is plain data, so you can
+play these in any engine.
 
 ```text
 {
@@ -41,3 +42,30 @@ plain data, so you can play these in any engine.
   out the bone's local rotation from its parent's. `motion.py` shows how.
 - `pelvis_offset` is how far the pelvis has moved from its T-pose place, in metres, on the same axes.
 - The T-pose is the one the MeebCo CDN models ship in.
+
+## Importing Cascadeur clips
+
+From the repo root, use Blender 5.2.2. The input can be a single binary baked 24 fps FBX or a
+directory of FBXs (searched recursively). The converter reads the animated `root` armature, drops
+the meshes, and writes the three body variants in the same format as the official motions.
+
+```sh
+/usr/local/bin/blender -b --factory-startup --disable-autoexec \
+    --python-exit-code 1 --python scripts/import_cascadeur_fbx.py -- \
+    --input /tmp/anim_hub_fbx/07_Classroom --manifest /tmp/anim_hub_dl/manifest.json \
+    --output-dir /tmp/test_conv --glb-dir /tmp/baked_glbs
+python3 scripts/qa_motions.py /tmp/test_conv --strict --json-out /tmp/motion_qa.json
+```
+
+- With no `--output-dir`, JSON goes here. The converter will not overwrite any official motion.
+  Optional GLBs have the male armature and animation, without meshes.
+- The manifest supplies category and byte-size checks; without it the parent directory supplies the
+  category. Use `--category` to override it, and `--name` to override the cleaned name for a
+  single clip. `--by` defaults to "Bailey, MeebCo".
+- Standing/sitting idles and locomotion walk/run cycles loop by default. Walk/run cycles also
+  travel: they play in place without movement enabled, and carry a pace in metres per second.
+  Use `--loop`, `--no-loop` or `--travel` to override the applicable defaults.
+- QA checks the schema, frame counts, axes, contact and loop seam. It exits nonzero for invalid
+  data, and with `--strict` for motion flags too. Contact uses FK heel and ball estimates, not mesh
+  collisions; seated contact uses the clip's median seated pelvis height unless a known height
+  is supplied to the Python QA API. Use visual review for props, clipping and foot placement.
