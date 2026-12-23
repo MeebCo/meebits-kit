@@ -149,6 +149,24 @@ add the chair, desk, locker, backpack, book or whiteboard your scene needs.
 | [Teacher writing on the whiteboard](classroom_teacher_writing_on_whiteboard_var_a.json) | 192 |
 | [Writing notes, seated](classroom_writing_notes_seated_var_a.json) | 192 |
 
+### 08 · Computer Coding
+
+These 10 one-shot clips play at 24 fps. They animate the character only; add the chair and desk
+props separately and align them to the performance.
+
+| Motion | JSON |
+|---|---|
+| Code works / fist pump | [`computer_celebration_code_works_fist_pump_var_a`](computer_celebration_code_works_fist_pump_var_a.json) |
+| Frustrated / head in hands | [`computer_frustrated_head_in_hands_var_a`](computer_frustrated_head_in_hands_var_a.json) |
+| Glancing between two monitors | [`computer_glancing_between_two_monitors_var_a`](computer_glancing_between_two_monitors_var_a.json) |
+| Stuck / hands behind head | [`computer_hands_behind_head_stuck_var_a`](computer_hands_behind_head_stuck_var_a.json) |
+| Leaning back thinking | [`computer_leaning_back_thinking_var_a`](computer_leaning_back_thinking_var_a.json) |
+| Pair programming / pointing at screen | [`computer_pair_programming_pointing_at_screen_var_a`](computer_pair_programming_pointing_at_screen_var_a.json) |
+| Tired / rubbing eyes | [`computer_rubbing_eyes_tired_var_a`](computer_rubbing_eyes_tired_var_a.json) |
+| Scrolling and reading | [`computer_scrolling_reading_the_screen_var_a`](computer_scrolling_reading_the_screen_var_a.json) |
+| Typing on keyboard / desktop mouse | [`computer_typing_on_keyboard_mouse_desktop_var_a`](computer_typing_on_keyboard_mouse_desktop_var_a.json) |
+| Focused laptop typing | [`computer_typing_on_laptop_focused_var_a`](computer_typing_on_laptop_focused_var_a.json) |
+
 ## The file format
 
 One JSON file per motion. The 23 official motions were written by
