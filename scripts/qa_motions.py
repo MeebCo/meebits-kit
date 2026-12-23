@@ -23,6 +23,7 @@ GROUND_CLIP_M = .055
 SEAT_DRIFT_M = .12
 SEAM_DEG = 35
 SEAM_M = .07
+SEAM_FOOT_M = .07
 
 
 @dataclass
@@ -182,7 +183,7 @@ def contact_flags(rows, leg, fps, seat_context, seat_height=None):
             yield f"seat contact drift: {drift:.3f} m from the {baseline:.3f} m seat reference"
 
 
-def seam_flags(rows):
+def seam_flags(rows, leg):
     first, last = rows[0], rows[-1]
     angles = {}
     for name in geo.BONES:
@@ -195,6 +196,14 @@ def seam_flags(rows):
     offset = math.dist(first["pelvis_offset"], last["pelvis_offset"])
     if offset > SEAM_M:
         yield f"loop seam: pelvis_offset changes {offset:.3f} m (limit {SEAM_M:.3f} m)"
+    first_feet, last_feet = (geo.feet(row, leg) for row in (first, last))
+    distance, point, side = max(
+        (math.dist(a, b), point, side)
+        for side in "lr"
+        for point, a, b in zip(("heel", "forefoot"), first_feet[side], last_feet[side])
+    )
+    if distance > SEAM_FOOT_M:
+        yield f"loop seam: {side} {point} FK jumps {distance:.3f} m (limit {SEAM_FOOT_M:.3f} m)"
 
 
 def audit(clip, *, seat_height=None):
@@ -207,11 +216,12 @@ def audit(clip, *, seat_height=None):
     seat = geo.seated_context(name, category)
     for body in geo.BODY_TYPES:
         rows = clip["types"][body]["frames"]
+        leg = geo.REST_LEG[body]
         flags = list(axis_flags(rows, locomotion))
-        flags.extend(contact_flags(rows, geo.REST_LEG[body], report.fps, seat, seat_height))
+        flags.extend(contact_flags(rows, leg, report.fps, seat, seat_height))
         # Both default category looping and explicit --no-loop are recorded in this native field.
         if clip["loop"]:
-            flags.extend(seam_flags(rows))
+            flags.extend(seam_flags(rows, leg))
         report.flags.extend(f"{body}: {flag}" for flag in flags)
     return report
 

@@ -171,6 +171,26 @@ def test_loop_seam_and_sign_invariance():
     assert not any("loop seam" in flag for flag in qa.audit(clip).flags)
 
 
+def test_loop_seam_detects_forefoot_jump_below_quaternion_and_pelvis_limits():
+    clip = make_clip("04_Locomotion", loop=True)
+    rows = male(clip)
+    for part in ("thigh", "calf", "foot", "ball"):
+        rows[-1][f"{part}_l"] = turn((1, 0, 0), 14)
+    flags = list(qa.seam_flags(rows, geo.MALE_LEG))
+    assert len(flags) == 1 and "l forefoot FK jumps" in flags[0]
+    rows.append(deepcopy(rows[0]))
+    assert not list(qa.seam_flags(rows, geo.MALE_LEG))
+
+
+def test_official_loops_have_no_new_foot_seam_flags():
+    for name in geo.OFFICIAL:
+        clip = json.loads((MOTIONS / f"{name}.json").read_text())
+        if clip["loop"]:
+            for body, variant in clip["types"].items():
+                flags = qa.seam_flags(variant["frames"], geo.REST_LEG[body])
+                assert not any("FK jumps" in flag for flag in flags), (name, body)
+
+
 def test_cli_strict_and_json_report(tmp_path, capsys):
     clip = make_clip()
     for row in male(clip):
@@ -229,6 +249,36 @@ def test_locomotion_travel_default(tmp_path, monkeypatch, loop, travel, expected
                      category="04_Locomotion", loop=loop, travel=travel)
     [(_, _, _, result_loop, result_travel)] = converter["inputs"](args)
     assert (result_loop, result_travel) == (expected_loop, expected_travel)
+
+
+@pytest.mark.parametrize("lap_travel", [0., .3])
+def test_missing_cycle_closure_preserves_measured_travel(monkeypatch, lap_travel):
+    scripts = ROOT / "scripts"
+    monkeypatch.syspath_prepend(str(scripts))
+    monkeypatch.setitem(sys.modules, "bpy", ModuleType("bpy"))
+    converter = runpy.run_path(str(scripts / "import_cascadeur_fbx.py"))
+    phases = male(make_clip())[:3]
+    for row, y in zip(phases, (0., -.09, -.03)):
+        row["pelvis_offset"][1] = y
+    rows = [deepcopy(row) for row in phases * 2]
+    for row in rows[3:]:
+        row["pelvis_offset"][1] -= lap_travel
+    closure = converter["closing_sample"]
+    assert closure(rows[:3], True) is None  # not enough evidence for a missing endpoint
+    assert closure([phases[0]], True) is None
+    assert closure([*phases, *phases, phases[0]], True) is None
+    closing = closure(rows, True)
+    assert closing["pelvis_offset"][1] == pytest.approx(-2 * lap_travel)
+    pace = converter["bake_in_place"]([*rows, closing], True)
+
+    rows.append(closing)
+    retarget = converter["retarget"]
+    variants = retarget(rows, True, False, pace, appended_closure=True)
+    assert all(len(v["frames"]) == 7 and v["frames"][0] == v["frames"][-1] for v in variants.values())
+    measured = variants["male"]["speed"]
+    assert measured == pytest.approx(2.4 if lap_travel else 1.44)
+    if lap_travel:
+        assert measured * (len(rows) - 1) / 24 == pytest.approx(2 * lap_travel)
 
 
 def run_blender(*args, env=None):

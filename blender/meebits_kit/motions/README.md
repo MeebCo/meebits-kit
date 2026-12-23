@@ -65,6 +65,8 @@ python3 scripts/qa_motions.py /tmp/test_conv --strict --json-out /tmp/motion_qa.
 - Standing/sitting idles and locomotion walk/run cycles loop by default. Walk/run cycles also
   travel: they play in place without movement enabled, and carry a pace in metres per second.
   Use `--loop`, `--no-loop` or `--travel` to override the applicable defaults.
+- If a looping FBX contains complete repeated cycles but omits the closing pose, the converter
+  adds one closing sample at the native frame rate. All source samples remain in the clip.
 - QA checks the schema, frame counts, axes, contact and loop seam. It exits nonzero for invalid
   data, and with `--strict` for motion flags too. Contact uses FK heel and ball estimates, not mesh
   collisions; seated contact uses the clip's median seated pelvis height unless a known height

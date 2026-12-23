@@ -22,6 +22,7 @@ from motion_geometry import (
     OFFICIAL,
     REST_LEG,
     category_key,
+    dot,
     feet,
     locomotion_cycle,
     lowest_foot,
@@ -34,6 +35,9 @@ FPS = 24
 FBX_MAGIC = b"Kaydara FBX Binary  \x00\x1a\x00"
 STANDING_IDLES, SITTING_IDLES = map(category_key, CATEGORIES[:2])
 FEMALE_XY_SCALE = .959  # female / male X and Y pelvis offsets on the official idles
+MIN_AUTHORED_TRAVEL = .10
+REPEAT_POSITION_M = .002
+REPEAT_QUAT_DOT = math.cos(math.radians(1) / 2)
 
 
 def clean_name(stem):
@@ -140,12 +144,40 @@ def sample_fbx(path):
     return rig, frames
 
 
+def closing_sample(frames, travel):
+    """Return a closing sample only when the source contains complete repeated periods."""
+    first = frames[0]
+
+    def matches(a, b, drift=0.):
+        x, y, z = a["pelvis_offset"]
+        return (
+            math.dist((x, y + drift, z), b["pelvis_offset"]) <= REPEAT_POSITION_M
+            and all(abs(dot(a[bone], b[bone])) >= REPEAT_QUAT_DOT for bone in BONES)
+        )
+
+    if matches(first, frames[-1]):
+        return None
+    count = len(frames)
+    for period in range(2, count // 2 + 1):
+        if count % period:
+            continue
+        laps = count // period
+        y_per_lap = frames[period]["pelvis_offset"][1] - first["pelvis_offset"][1]
+        if not travel or -y_per_lap * laps < MIN_AUTHORED_TRAVEL:
+            y_per_lap = 0.
+        if all(matches(frames[i % period], frames[i], (i // period) * y_per_lap)
+               for i in range(period, count)):
+            x, y, z = first["pelvis_offset"]
+            return {**first, "pelvis_offset": (x, y + laps * y_per_lap, z)}
+    return None
+
+
 def bake_in_place(frames, travel):
     """Extract net authored forward root motion; leave already in-place cycles alone."""
     if not travel or len(frames) < 2:
         return 0.0
     forward = frames[0]["pelvis_offset"][1] - frames[-1]["pelvis_offset"][1]
-    if forward < .10:
+    if forward < MIN_AUTHORED_TRAVEL:
         return 0.0
     for i, row in enumerate(frames):
         x, y, z = row["pelvis_offset"]
@@ -165,7 +197,7 @@ def stride_speed(points):
     return median(candidates) if candidates else 0.0
 
 
-def retarget(frames, travel, seated, authored_speed):
+def retarget(frames, travel, seated, authored_speed, *, appended_closure=False):
     # Deltas already use world-oriented rest axes, so motion.apply() will resolve
     # them against each character's own rest orientations and proportions.
     source_points = [feet(row, REST_LEG["male"]) for row in frames]
@@ -187,7 +219,7 @@ def retarget(frames, travel, seated, authored_speed):
             points.append(feet({**row, "pelvis_offset": offset}, REST_LEG[body]))
             rows.append({**{bone: [round(v, 4) for v in row[bone]] for bone in BONES},
                          "pelvis_offset": [round(v, 5) for v in offset]})
-        pace = (authored_speed or stride_speed(points)) if travel else 0.
+        pace = (authored_speed or stride_speed(points[:-1] if appended_closure else points)) if travel else 0.
         if authored_speed and body == "female":
             pace *= FEMALE_XY_SCALE
         out[body] = {"speed": round(pace, 3), "frames": rows}
@@ -234,8 +266,12 @@ def main(argv):
         # Validate every input/output name before writing anything in batch mode.
         for path, target, category, loop, travel in list(inputs(args)):
             rig, frames = sample_fbx(path)
+            closure = closing_sample(frames, travel) if loop else None
+            if closure is not None:
+                frames.append(closure)
             speed = bake_in_place(frames, travel)
-            variants = retarget(frames, travel, seated_context(target.stem, category), speed)
+            variants = retarget(frames, travel, seated_context(target.stem, category), speed,
+                                appended_closure=closure is not None)
             clip = {"name": target.stem, "fps": FPS, "category": category, "loop": loop,
                     "travel": travel, "by": args.by, "types": variants}
             serialized = json.dumps(clip, separators=(",", ":"), allow_nan=False)
