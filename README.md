@@ -22,6 +22,7 @@ image in this README was rendered by the kit itself.
 | [`blender/meebits_kit/motions`](blender/meebits_kit/motions) | Bailey's 23 motions, as plain JSON any engine can read |
 | [`tools/render.py`](tools/render.py) | Renders Meebits with the house look from the command line |
 | [`tools/wallpaper.py`](tools/wallpaper.py) | Makes an iPhone spatial Lock Screen wallpaper of any Meebit |
+| [`scripts/bake_motions_glb.py`](scripts/bake_motions_glb.py) | Batch-bakes all 23 Bailey motions to game-ready GLB clips with rig QA |
 | [`.claude/skills/meebit-wallpaper`](.claude/skills/meebit-wallpaper) | A Claude Code skill that makes the wallpaper for you |
 
 ## Blender
@@ -167,6 +168,25 @@ female and Visitor. The kit measures the Meebit's arms and picks the right one.
 Greetings and presenting play once; everything else loops. Walks and runs are baked in place, with
 their speed over the ground stored next to them. The files are plain JSON, and
 [the format](blender/meebits_kit/motions/README.md) is documented, so you can play them anywhere.
+
+### Batch-bake to game-ready GLB clips
+
+To bake all 23 motions for `male`, `female`, and `visitor` skeletons into lightweight animation-only `.glb`
+clips (ready for Spawn 7, Three.js, Godot, or Unreal) with a `manifest.json` and automated rig QA checks:
+
+```bash
+blender -b --factory-startup --online-mode --python-exit-code 1 --python scripts/bake_motions_glb.py -- \
+  --output-dir /tmp/bailey_motions_glb \
+  --contact-sheet /tmp/bailey_rig_qa.png
+```
+
+The automated rig QA checks verify zero foot-twist wiggle on `thigh`/`calf`/`foot` local X, backward-only
+knee bend on `calf` local Y, both arms lowered out of T-pose (no mirrored arm-up axis bug), and clean
+ground contact near `z = 0`. Run the unit and headless Blender smoke tests with:
+
+```bash
+python3 -m unittest discover -s tests -v
+```
 
 ## Unreal Engine
 
