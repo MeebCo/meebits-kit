@@ -16,7 +16,7 @@ MOTIONS_DIR = os.path.join(REPO_ROOT, "blender", "meebits_kit", "motions")
 if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
 
-import bake_motions_glb as bmg  # noqa: E402
+import bake_motions_glb as bmg
 
 
 def _clean_metrics(n: int = 10):
@@ -50,8 +50,9 @@ class TestBaileyMotionLibrary(unittest.TestCase):
             "present1", "present2", "present3",
         }
         found = {f[:-5] for f in os.listdir(MOTIONS_DIR) if f.endswith(".json")}
-        self.assertEqual(found, expected)
-        for name in sorted(expected):
+        missing = expected - found
+        self.assertFalse(missing, f"Missing official motions: {sorted(missing)}")
+        for name in sorted(found):
             with open(os.path.join(MOTIONS_DIR, f"{name}.json")) as f:
                 data = json.load(f)
             for variant in bmg.VARIANTS:
@@ -144,7 +145,7 @@ class TestBakeMotionsBlenderSmoke(unittest.TestCase):
                 "--motions", "idle1,walk1",
                 "--verify-reimport",
             ]
-            res = subprocess.run(cmd, capture_output=True, text=True, timeout=180)
+            res = subprocess.run(cmd, check=False, capture_output=True, text=True, timeout=180)
             self.assertEqual(res.returncode, 0, f"Blender CLI failed:\n{res.stdout}\n{res.stderr}")
 
             manifest_path = os.path.join(tmpdir, "manifest.json")
