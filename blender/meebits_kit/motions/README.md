@@ -58,6 +58,21 @@ These 18 seated idles play at 24 fps and are marked to loop. Seating, desk and p
 | Leaning forward with elbows on desk (E) | [`idle_leaning_forward_elbows_on_desk_var_e`](idle_leaning_forward_elbows_on_desk_var_e.json) |
 | Seated phone texting | [`idle_texting_on_phone_seated_var_a`](idle_texting_on_phone_seated_var_a.json) |
 
+### 03 · Transitions
+
+These eight transitions play once at 24 fps. Chair props are not included.
+
+| Motion | JSON |
+|---|---|
+| Sit to stand from a chair (A) | [`transition_sit_to_stand_chair_var_a`](transition_sit_to_stand_chair_var_a.json) |
+| Sit to stand from a chair (B) | [`transition_sit_to_stand_chair_var_b`](transition_sit_to_stand_chair_var_b.json) |
+| Stand to sit in a chair (A) | [`transition_stand_to_sit_chair_var_a`](transition_stand_to_sit_chair_var_a.json) |
+| Stand to sit in a chair (B) | [`transition_stand_to_sit_chair_var_b`](transition_stand_to_sit_chair_var_b.json) |
+| 180° turn in place | [`transition_turn_in_place_180_var_a`](transition_turn_in_place_180_var_a.json) |
+| 90° turn in place, left/right (A) | [`transition_turn_in_place_90_l_r_var_a`](transition_turn_in_place_90_l_r_var_a.json) |
+| 90° turn in place, left/right (B) | [`transition_turn_in_place_90_l_r_var_b`](transition_turn_in_place_90_l_r_var_b.json) |
+| Walk start and stop | [`transition_walk_start_stop_var_a`](transition_walk_start_stop_var_a.json) |
+
 ## The file format
 
 One JSON file per motion. The 23 official motions were written by
