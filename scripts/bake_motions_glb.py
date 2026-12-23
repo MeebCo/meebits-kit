@@ -20,6 +20,7 @@ import argparse
 import json
 import math
 import os
+import shutil
 import statistics
 import struct
 import subprocess
@@ -578,6 +579,52 @@ def _aim_camera(cam, eye, target) -> None:
     cam.data.shift_y = 0.0
 
 
+def _compose_contact_sheet_blender(panel_specs: list[tuple[str, str]], out_path: str) -> None:
+    """Pure-Blender numpy fallback to stitch panels into a 2-column PNG without Pillow."""
+    import bpy
+    import numpy as np
+
+    cols = 2
+    rows = (len(panel_specs) + cols - 1) // cols
+    loaded = []
+    try:
+        for _, path in panel_specs:
+            im = bpy.data.images.load(path, check_existing=False)
+            w, h = im.size[0], im.size[1]
+            arr = np.empty(w * h * 4, dtype=np.float32)
+            im.pixels.foreach_get(arr)
+            loaded.append((im, arr.reshape((h, w, 4))))
+
+        ph, pw = loaded[0][1].shape[0], loaded[0][1].shape[1]
+        pad = 16
+        canvas_w = cols * pw + (cols + 1) * pad
+        canvas_h = rows * ph + (rows + 1) * pad
+        canvas = np.empty((canvas_h, canvas_w, 4), dtype=np.float32)
+        canvas[:, :, 0:3] = 0.094
+        canvas[:, :, 3] = 1.0
+
+        for idx, (_, arr) in enumerate(loaded):
+            r, c = divmod(idx, cols)
+            x0 = pad + c * (pw + pad)
+            # Blender images are stored bottom-up, so row 0 goes at the top of the canvas.
+            y0 = canvas_h - pad - (r + 1) * ph - r * pad
+            canvas[y0:y0 + ph, x0:x0 + pw, :] = arr
+
+        out_img = bpy.data.images.new(
+            "bailey_contact_sheet", width=canvas_w, height=canvas_h, alpha=False
+        )
+        try:
+            out_img.pixels.foreach_set(canvas.ravel())
+            out_img.filepath_raw = out_path
+            out_img.file_format = "PNG"
+            out_img.save()
+        finally:
+            bpy.data.images.remove(out_img)
+    finally:
+        for im, _ in loaded:
+            bpy.data.images.remove(im)
+
+
 def _compose_contact_sheet(panel_specs: list[tuple[str, str]], out_path: str) -> None:
     """Stitch rendered (label, png_path) panels into a 2-column labeled contact sheet PNG."""
     os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
@@ -625,7 +672,7 @@ canvas.save(out_path, "PNG")
         )
         if res.returncode == 0:
             return
-    raise RuntimeError("Could not compose contact sheet PNG (Pillow not found in python3)")
+    _compose_contact_sheet_blender(panel_specs, out_path)
 
 
 def render_contact_sheet(
@@ -660,27 +707,30 @@ def render_contact_sheet(
         ("Side Profile", (3.15, 0.0, 0.90)),
     )
 
-    for mname in clips:
-        if rig.animation_data:
-            rig.animation_data.action = None
-        for act in list(bpy.data.actions):
-            bpy.data.actions.remove(act)
+    try:
+        for mname in clips:
+            if rig.animation_data:
+                rig.animation_data.action = None
+            for act in list(bpy.data.actions):
+                bpy.data.actions.remove(act)
 
-        clip_json = motion.load(mname)
-        frame_count = len(clip_json["types"][body]["frames"])
-        motion.apply(rig, mname, move=False, body=body, start=1)
-        fr = _pick_showcase_frame(rig, mname, 1, frame_count)
-        scene.frame_set(fr)
-        bpy.context.view_layer.update()
+            clip_json = motion.load(mname)
+            frame_count = len(clip_json["types"][body]["frames"])
+            motion.apply(rig, mname, move=False, body=body, start=1)
+            fr = _pick_showcase_frame(rig, mname, 1, frame_count)
+            scene.frame_set(fr)
+            bpy.context.view_layer.update()
 
-        for view_name, eye in views:
-            _aim_camera(cam, eye, target)
-            panel_path = os.path.join(tmpdir, f"{mname}_{view_name.lower().replace(' ', '_')}.png")
-            scene.render.filepath = panel_path
-            bpy.ops.render.render(write_still=True)
-            panels.append((f"{mname} (frame {fr}/{frame_count}) | {view_name}", panel_path))
+            for view_name, eye in views:
+                _aim_camera(cam, eye, target)
+                panel_path = os.path.join(tmpdir, f"{mname}_{view_name.lower().replace(' ', '_')}.png")
+                scene.render.filepath = panel_path
+                bpy.ops.render.render(write_still=True)
+                panels.append((f"{mname} (frame {fr}/{frame_count}) | {view_name}", panel_path))
 
-    _compose_contact_sheet(panels, out_path)
+        _compose_contact_sheet(panels, out_path)
+    finally:
+        shutil.rmtree(tmpdir, ignore_errors=True)
     print(f"Wrote contact sheet {out_path}")
     return out_path
 
