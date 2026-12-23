@@ -33,6 +33,31 @@ These 13 standing idles play at 24 fps and are marked to loop. Phone and wall pr
 | Weight shift (B) | [`idle_weight_shift_idle_var_b`](idle_weight_shift_idle_var_b.json) |
 | Weight shift (C) | [`idle_weight_shift_idle_var_c`](idle_weight_shift_idle_var_c.json) |
 
+### 02 · Sitting Idles (`02_Idles_Sitting`)
+
+These 18 seated idles play at 24 fps and are marked to loop. Seating, desk and phone props are not included.
+
+| Motion | JSON |
+|---|---|
+| Bench sitting | [`idle_bench_sitting_idle_var_a`](idle_bench_sitting_idle_var_a.json) |
+| Neutral chair sit (A) | [`idle_chair_neutral_idle_var_a`](idle_chair_neutral_idle_var_a.json) |
+| Neutral chair sit (B) | [`idle_chair_neutral_idle_var_b`](idle_chair_neutral_idle_var_b.json) |
+| Neutral chair sit (C) | [`idle_chair_neutral_idle_var_c`](idle_chair_neutral_idle_var_c.json) |
+| Neutral chair sit (D) | [`idle_chair_neutral_idle_var_d`](idle_chair_neutral_idle_var_d.json) |
+| Neutral chair sit (E) | [`idle_chair_neutral_idle_var_e`](idle_chair_neutral_idle_var_e.json) |
+| Neutral chair sit (F) | [`idle_chair_neutral_idle_var_f`](idle_chair_neutral_idle_var_f.json) |
+| Slouched chair sit (A) | [`idle_chair_slouched_idle_var_a`](idle_chair_slouched_idle_var_a.json) |
+| Slouched chair sit (B) | [`idle_chair_slouched_idle_var_b`](idle_chair_slouched_idle_var_b.json) |
+| Slouched chair sit (C) | [`idle_chair_slouched_idle_var_c`](idle_chair_slouched_idle_var_c.json) |
+| Slouched chair sit (D) | [`idle_chair_slouched_idle_var_d`](idle_chair_slouched_idle_var_d.json) |
+| Cross-legged floor sit | [`idle_floor_sitting_cross_legged_var_a`](idle_floor_sitting_cross_legged_var_a.json) |
+| Leaning forward with elbows on desk (A) | [`idle_leaning_forward_elbows_on_desk_var_a`](idle_leaning_forward_elbows_on_desk_var_a.json) |
+| Leaning forward with elbows on desk (B) | [`idle_leaning_forward_elbows_on_desk_var_b`](idle_leaning_forward_elbows_on_desk_var_b.json) |
+| Leaning forward with elbows on desk (C) | [`idle_leaning_forward_elbows_on_desk_var_c`](idle_leaning_forward_elbows_on_desk_var_c.json) |
+| Leaning forward with elbows on desk (D) | [`idle_leaning_forward_elbows_on_desk_var_d`](idle_leaning_forward_elbows_on_desk_var_d.json) |
+| Leaning forward with elbows on desk (E) | [`idle_leaning_forward_elbows_on_desk_var_e`](idle_leaning_forward_elbows_on_desk_var_e.json) |
+| Seated phone texting | [`idle_texting_on_phone_seated_var_a`](idle_texting_on_phone_seated_var_a.json) |
+
 ## The file format
 
 One JSON file per motion. The 23 official motions were written by
