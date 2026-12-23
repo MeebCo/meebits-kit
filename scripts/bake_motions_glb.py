@@ -1,11 +1,11 @@
 """Batch-bake Bailey's 23 official Meebit motions into lightweight game-ready GLB clips.
 
 Usage (headless Blender 5.2.2):
-    blender -b --factory-startup --online-mode --python scripts/bake_motions_glb.py -- \\
+    blender -b --factory-startup --online-mode --python-exit-code 1 --python scripts/bake_motions_glb.py -- \\
         --output-dir /tmp/bailey_motions_glb
 
 Optional contact sheet render (Cycles OPTIX GPU, front + side profile of key clips):
-    blender -b --factory-startup --online-mode --python scripts/bake_motions_glb.py -- \\
+    blender -b --factory-startup --online-mode --python-exit-code 1 --python scripts/bake_motions_glb.py -- \\
         --output-dir /tmp/bailey_motions_glb \\
         --contact-sheet /tmp/bailey_rig_qa.png
 
@@ -25,6 +25,7 @@ import struct
 import subprocess
 import sys
 import tempfile
+import traceback
 from dataclasses import dataclass
 from typing import Any
 
@@ -777,4 +778,10 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        sys.exit(main())
+    except SystemExit:
+        raise
+    except Exception:
+        traceback.print_exc()
+        sys.exit(1)

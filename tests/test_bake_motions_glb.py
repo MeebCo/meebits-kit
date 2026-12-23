@@ -136,7 +136,7 @@ class TestBakeMotionsBlenderSmoke(unittest.TestCase):
     def test_cli_smoke_bake_and_reimport_qa(self):
         with tempfile.TemporaryDirectory(prefix="test_bake_glb_") as tmpdir:
             cmd = [
-                "blender", "-b", "--factory-startup", "--online-mode",
+                "blender", "-b", "--factory-startup", "--online-mode", "--python-exit-code", "1",
                 "--python", os.path.join(SCRIPTS_DIR, "bake_motions_glb.py"),
                 "--",
                 "--output-dir", tmpdir,

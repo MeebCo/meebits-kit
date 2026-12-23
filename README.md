@@ -175,7 +175,7 @@ To bake all 23 motions for `male`, `female`, and `visitor` skeletons into lightw
 clips (ready for Spawn 7, Three.js, Godot, or Unreal) with a `manifest.json` and automated rig QA checks:
 
 ```bash
-blender -b --factory-startup --online-mode --python scripts/bake_motions_glb.py -- \
+blender -b --factory-startup --online-mode --python-exit-code 1 --python scripts/bake_motions_glb.py -- \
   --output-dir /tmp/bailey_motions_glb \
   --contact-sheet /tmp/bailey_rig_qa.png
 ```
