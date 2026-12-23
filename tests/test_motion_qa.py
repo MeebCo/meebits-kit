@@ -187,6 +187,29 @@ def test_cli_empty_directory(tmp_path, capsys):
     assert "no motion JSON files found" in capsys.readouterr().out
 
 
+@pytest.mark.parametrize("scan_dir", [False, True])
+def test_cli_rejects_report_overwriting_motion(tmp_path, capsys, scan_dir):
+    path = tmp_path / "motion.json"
+    original = json.dumps(make_clip())
+    path.write_text(original)
+    alias = tmp_path / "alias.json"
+    alias.symlink_to(path)
+    with pytest.raises(SystemExit) as error:
+        qa.main([str(tmp_path if scan_dir else path), "--json-out", str(alias)])
+    assert error.value.code == 2
+    assert "--json-out would overwrite an input motion" in capsys.readouterr().err
+    assert path.read_text() == original
+
+
+def test_cli_rescan_excludes_existing_report(tmp_path, capsys):
+    path, report = tmp_path / "motion.json", tmp_path / "report.json"
+    path.write_text(json.dumps(make_clip()))
+    for _ in range(2):
+        assert qa.main([str(tmp_path), "--json-out", str(report), "--strict"]) == 0
+        assert "1 clip(s): 1 PASS, 0 FAIL" in capsys.readouterr().out
+        assert [row["path"] for row in json.loads(report.read_text())] == [str(path)]
+
+
 def run_blender(*args, env=None):
     result = subprocess.run(
         [str(BLENDER), "-b", "--factory-startup", "--disable-autoexec", "--python-exit-code", "1", *args],

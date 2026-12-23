@@ -222,9 +222,28 @@ def main(argv=None):
     parser.add_argument("--json-out", type=Path, help="write a machine-readable report")
     parser.add_argument("--strict", action="store_true", help="fail on motion flags as well as integrity errors")
     args = parser.parse_args(argv)
+    output = args.json_out.resolve() if args.json_out else None
     reports = {}
     for path in args.paths:
-        entries = sorted(path.rglob("*.json")) if path.is_dir() else [path]
+        if path.is_dir():
+            entries = sorted(path.rglob("*.json"))
+            if output is not None:
+                matches = {entry for entry in entries if entry.resolve() == output}
+                if matches:
+                    try:
+                        previous = json.loads(output.read_text())
+                    except (OSError, ValueError):
+                        previous = None
+                    if not isinstance(previous, list) or not previous or not all(
+                        isinstance(row, dict) and {"path", "status", "errors", "flags"} <= row.keys()
+                        for row in previous
+                    ):
+                        parser.error(f"--json-out would overwrite an input motion: {output}")
+                    entries = [entry for entry in entries if entry not in matches]
+        else:
+            if output is not None and path.resolve() == output:
+                parser.error(f"--json-out would overwrite an input motion: {output}")
+            entries = [path]
         if not entries:
             reports[path] = Report(path.name, errors=["no motion JSON files found"])
         for entry in entries:
