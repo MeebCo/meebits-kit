@@ -14,11 +14,12 @@ import os
 import shutil
 import sys
 import tempfile
+from math import lcm
 
 import bpy
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "blender"))
-from meebits_kit import core, motion  # noqa: E402
+from meebits_kit import core, motion
 
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 if len(argv) not in (2, 3):
@@ -40,8 +41,13 @@ with bpy.context.temp_override(active_object=parts[0], object=parts[0], selected
 parts[0].name = parts[0].data.name = f"Meebit_{token:05d}"
 bpy.context.view_layer.update()
 
+scene = bpy.context.scene
+if motions:
+    # glTF samples at integer scene frames. Put each clip's native samples on that grid.
+    scene.render.fps = lcm(*(motion.load(name).get("fps", 30) for name in motions))
+    scene.render.fps_base = 1.0
 for name in motions:                      # in place: in Unreal, move the Meebit (or use root motion) yourself
-    action = motion.apply(rig, name, move=False)
+    action = motion.apply(rig, name, move=False, preserve_fps=True)
     action.name = name
     action.use_fake_user = True
 
@@ -55,7 +61,7 @@ for frame in (1, 2):                      # two equal keys: an animation that ho
         pb.rotation_mode = "QUATERNION"
         for path in ("location", "rotation_quaternion", "scale"):
             pb.keyframe_insert(path, frame=frame)
-bpy.context.scene.frame_start, bpy.context.scene.frame_end = 1, 2
+scene.frame_start, scene.frame_end = 1, 2
 
 
 def texture_names():

@@ -280,6 +280,7 @@ def test_cascadeur_converter_and_blender_loader(tmp_path):
     smoke = """
 import bpy
 import json
+import math
 import os
 import sys
 from pathlib import Path
@@ -287,6 +288,7 @@ from pathlib import Path
 sys.path.insert(0, 'blender')
 from meebits_kit import core, motion
 
+official_dir = motion.DIR
 motion.DIR = os.environ['MOTION_JSON']
 samples = json.loads(os.environ['MOTION_SAMPLES'])
 for path, name, frames in samples:
@@ -306,11 +308,113 @@ for path, name, frames in samples:
         curves = [fc for layer in action.layers for strip in layer.strips
                   for fc in strip.channelbag(rig.animation_data.action_slot).fcurves]
         assert {fc.data_path for fc in curves if 'head' in fc.data_path} == {'pose.bones["head"].rotation_quaternion'}
+        pelvis = next(fc for fc in curves if fc.data_path == 'pose.bones["pelvis"].location')
+        assert [key.co.x for key in pelvis.keyframe_points] == list(range(1, frames + 1))
         print(f'LOADED {name} {body}: {frames} frames @ 24 fps')
+
+motion.DIR = official_dir
+motion.load('walk1')
+path, converted, _ = samples[1]
+
+def make_rig():
+    bpy.ops.import_scene.fbx(filepath=path)
+    rig = next(o for o in bpy.context.selected_objects if o.type == 'ARMATURE')
+    rig.data.bones['head_old'].name = 'head'
+    return rig
+
+for names in (('walk1', converted), (converted, 'walk1')):
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    rigs = (make_rig(), make_rig())
+    scene = bpy.context.scene
+    actions = [motion.apply(rig, name, body='male', start=start)
+               for rig, name, start in zip(rigs, names, (3, 38))]
+    scene_fps = motion.load(names[0])['fps']
+    assert scene.render.fps == scene_fps and scene.render.fps_base == 1
+    assert scene.frame_start == 3
+    assert scene.frame_end == max(math.ceil(a.frame_range[1]) for a in actions)
+    for rig, action, name in zip(rigs, actions, names):
+        clip = motion.load(name)
+        data = clip['types']['male']
+        start, end = action.frame_range
+        duration = (end - start) / scene_fps
+        assert math.isclose(duration, (len(data['frames']) - 1) / clip['fps'], abs_tol=1e-6)
+        bag = action.layers[0].strips[0].channelbag(rig.animation_data.action_slot)
+        forward = bag.fcurves.find('location', index=1)
+        distance = forward.evaluate(start) - forward.evaluate(end)
+        assert math.isclose(distance / duration, data['speed'], abs_tol=1e-5)
+    print(f'MIXED {names} at {scene_fps} fps')
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+rig = make_rig()
+motion.apply(rig, 'walk1', body='male')
+action = motion.apply(rig, converted, body='male')
+assert bpy.context.scene.render.fps == 24
+assert tuple(action.frame_range) == (1, samples[1][2])
 """
     env = dict(os.environ, MOTION_JSON=str(output),
                MOTION_SAMPLES=json.dumps([(str(src), name, frames) for src, name, frames in SAMPLES]))
-    assert run_blender("--python-expr", smoke, env=env).count("LOADED ") == 6
+    log = run_blender("--python-expr", smoke, env=env)
+    assert log.count("LOADED ") == 6
+    assert log.count("MIXED ") == 2
+
+
+@pytest.mark.skipif(not BLENDER.exists(), reason="requires Blender")
+def test_unreal_export_preserves_mixed_clip_durations(tmp_path):
+    clip = make_clip(name="native24")
+    for variant in clip["types"].values():
+        del variant["frames"][7:]
+    (tmp_path / "native24.json").write_text(json.dumps(clip))
+    shutil.copyfile(MOTIONS / "walk1.json", tmp_path / "walk1.json")
+    out = tmp_path / "mixed.glb"
+    setup = """
+import bpy
+import os
+import runpy
+import sys
+
+sys.path.insert(0, 'blender')
+from meebits_kit import core, motion
+
+def local_rig(*args):
+    armature = bpy.data.armatures.new('Skeleton')
+    rig = bpy.data.objects.new('Meebit', armature)
+    bpy.context.collection.objects.link(rig)
+    bpy.context.view_layer.objects.active = rig
+    rig.select_set(True)
+    bpy.ops.object.mode_set(mode='EDIT')
+    for name, head in (
+        ('pelvis', (0, 0, .5)), ('upperarm_l', (.25, 0, 1)), ('upperarm_r', (-.25, 0, 1)),
+        ('lowerarm_l', (.44, 0, 1)), ('lowerarm_r', (-.44, 0, 1)), ('hand_l', (.62, 0, 1)),
+    ):
+        bone = armature.edit_bones.new(name)
+        bone.head = head
+        bone.tail = (head[0], head[1], head[2] + .1)
+        if name != 'pelvis':
+            bone.parent = armature.edit_bones['pelvis']
+    bpy.ops.object.mode_set(mode='OBJECT')
+    bpy.ops.mesh.primitive_cube_add()
+    mesh = bpy.context.object
+    mesh.parent = rig
+    mesh.vertex_groups.new(name='pelvis').add(list(range(len(mesh.data.vertices))), 1, 'REPLACE')
+    mesh.modifiers.new('Armature', 'ARMATURE').object = rig
+    return rig
+
+core.load = local_rig
+motion.DIR = os.environ['MOTION_JSON']
+sys.argv = ['blender', '--', '17600', os.environ['MOTION_GLB'], 'walk1,native24']
+runpy.run_path('unreal/meebit_to_unreal.py')
+"""
+    run_blender("--python-expr", setup, env=dict(os.environ, MOTION_JSON=str(tmp_path), MOTION_GLB=str(out)))
+    raw = out.read_bytes()
+    size, = struct.unpack_from("<I", raw, 12)
+    gltf = json.loads(raw[20:20 + size])
+    durations = {}
+    for animation in gltf["animations"]:
+        timestamps = [gltf["accessors"][s["input"]] for s in animation["samplers"]]
+        durations[animation["name"]] = max(t["max"][0] for t in timestamps) - min(t["min"][0] for t in timestamps)
+    walk = json.loads((tmp_path / "walk1.json").read_text())
+    assert durations["walk1"] == pytest.approx((len(walk["types"]["male"]["frames"]) - 1) / 30)
+    assert durations["native24"] == pytest.approx((len(clip["types"]["male"]["frames"]) - 1) / 24)
 
 
 @pytest.mark.skipif(not BLENDER.exists(), reason="requires Blender")

@@ -6,6 +6,7 @@ See motions/README.md for the file format.
 """
 import json
 import os
+from math import ceil
 
 import bpy
 from mathutils import Matrix, Quaternion, Vector
@@ -72,11 +73,25 @@ def stop(rig):
     bpy.context.view_layer.update()
 
 
-def apply(rig, name, move=True, body=None, start=1):
+def _has_other_motion(scene, rig):
+    for obj in scene.objects:
+        anim = obj.animation_data
+        if not anim:
+            continue
+        if obj != rig and anim.action and "meebit_motion" in anim.action:
+            return True
+        if any(strip.action and "meebit_motion" in strip.action
+               for track in anim.nla_tracks for strip in track.strips):
+            return True
+    return False
+
+
+def apply(rig, name, move=True, body=None, start=1, *, preserve_fps=False):
     """Put motion `name` on the Meebit as an action of the same name, starting at frame `start`.
 
     move: for walks and runs, also move the Meebit forward at the pace of its feet (it faces -Y).
     body: force a skeleton (male, female, visitor) instead of measuring the Meebit.
+    preserve_fps: use the scene's existing rate, even without other Meebit motions in the scene.
     Returns the action.
     """
     clip = load(name)
@@ -84,7 +99,12 @@ def apply(rig, name, move=True, body=None, start=1):
     data = clip["types"][body]
     rows = data["frames"]
     n = len(rows)
-    frames = [start + i for i in range(n)]
+    scene = bpy.context.scene
+    clip_fps = clip.get("fps", 30)
+    keep_fps = preserve_fps or _has_other_motion(scene, rig)
+    target_fps = scene.render.fps / scene.render.fps_base if keep_fps else clip_fps
+    step = target_fps / clip_fps
+    frames = [start + i for i in range(n)] if step == 1 else [start + i * step for i in range(n)]
     loop = clip.get("loop", True)
 
     for pb in rig.pose.bones:                    # start from the T-pose
@@ -92,6 +112,7 @@ def apply(rig, name, move=True, body=None, start=1):
     rig.animation_data_create()
     action = bpy.data.actions.new(f"{rig.name} {name}")
     action["meebit_motion"] = name
+    action["meebit_motion_fps"] = clip_fps
     rig.animation_data.action = action
 
     # The motion's turns are relative to the T-pose in world orientation (Z up, facing -Y). Bring them
@@ -103,26 +124,26 @@ def apply(rig, name, move=True, body=None, start=1):
     rest = {b.name: b.matrix_local.to_3x3().normalized() for b in rig.data.bones}
     quats = {b.name: [] for b in bones}
     pelvis = []
+    def pose_rot(b, row, posed):
+        if b.name in posed:
+            return posed[b.name]
+        if b.name in row:
+            r = to_rig @ Quaternion(row[b.name]).to_matrix() @ from_rig @ rest[b.name]
+        elif b.parent:
+            r = pose_rot(b.parent, row, posed) @ rest[b.parent.name].inverted() @ rest[b.name]
+        else:
+            r = rest[b.name]
+        posed[b.name] = r
+        return r
+
     for row in rows:
         posed = {}
-
-        def pose_rot(b):
-            if b.name in posed:
-                return posed[b.name]
-            if b.name in row:
-                r = to_rig @ Quaternion(row[b.name]).to_matrix() @ from_rig @ rest[b.name]
-            elif b.parent:
-                r = pose_rot(b.parent) @ rest[b.parent.name].inverted() @ rest[b.name]
-            else:
-                r = rest[b.name]
-            posed[b.name] = r
-            return r
-
         for b in bones:
             if b.parent:
-                basis = rest[b.name].inverted() @ rest[b.parent.name] @ pose_rot(b.parent).inverted() @ pose_rot(b)
+                parent_rot = pose_rot(b.parent, row, posed)
+                basis = rest[b.name].inverted() @ rest[b.parent.name] @ parent_rot.inverted() @ pose_rot(b, row, posed)
             else:
-                basis = rest[b.name].inverted() @ pose_rot(b)
+                basis = rest[b.name].inverted() @ pose_rot(b, row, posed)
             q = basis.to_quaternion()
             prev = quats[b.name][-1] if quats[b.name] else None
             if prev is not None and prev.dot(q) < 0:   # keep neighbouring keys on the same side
@@ -144,10 +165,9 @@ def apply(rig, name, move=True, body=None, start=1):
     speed = data.get("speed", 0.0)
     if move and speed and clip.get("travel"):
         # Walks and runs are baked in place: carry the Meebit forward, one cycle's distance per cycle.
-        fps = clip.get("fps", 30)
         forward = (rig.matrix_world.to_3x3() @ Vector((0, -1, 0)))
         forward.z = 0
-        forward = forward.normalized() * speed * (n - 1) / fps
+        forward = forward.normalized() * speed * (n - 1) / clip_fps
         here = rig.location.copy()
         for i in range(2):
             fc = _new_fcurve(action, rig, "location", i, "Object Transforms")
@@ -159,8 +179,12 @@ def apply(rig, name, move=True, body=None, start=1):
             mod.mode_before = mod.mode_after = "REPEAT_OFFSET"
             fc.update()
 
-    scene = bpy.context.scene
-    scene.render.fps, scene.render.fps_base = clip.get("fps", 30), 1.0
-    scene.frame_start, scene.frame_end = start, max(start + n - 1, start + 1)
+    end = max(ceil(frames[-1]), start + 1)
+    if keep_fps:
+        scene.frame_start = min(scene.frame_start, start)
+        scene.frame_end = max(scene.frame_end, end)
+    else:
+        scene.render.fps, scene.render.fps_base = clip_fps, 1.0
+        scene.frame_start, scene.frame_end = start, end
     scene.frame_set(start)
     return action
