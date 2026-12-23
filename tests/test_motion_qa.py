@@ -359,6 +359,42 @@ assert tuple(action.frame_range) == (1, samples[1][2])
 
 
 @pytest.mark.skipif(not BLENDER.exists(), reason="requires Blender")
+def test_replacing_all_active_motions_shortens_scene_range():
+    run_blender("--python-expr", """
+import bpy
+import sys
+
+sys.path.insert(0, 'blender')
+from meebits_kit import motion
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+scene = bpy.context.scene
+rigs = []
+for name in ('First', 'Second'):
+    armature = bpy.data.armatures.new(name)
+    rig = bpy.data.objects.new(name, armature)
+    scene.collection.objects.link(rig)
+    bpy.context.view_layer.objects.active = rig
+    bpy.ops.object.mode_set(mode='EDIT')
+    armature.edit_bones.new('pelvis').tail.z = 1
+    bpy.ops.object.mode_set(mode='OBJECT')
+    rigs.append(rig)
+
+for rig in rigs:
+    long = motion.apply(rig, 'idle1', move=False, body='male')
+long_end = long.frame_range[1]
+assert scene.frame_end == long_end
+
+short = motion.apply(rigs[0], 'walk1', move=False, body='male')
+assert short.frame_range[1] < long_end
+assert scene.frame_end == long_end
+
+motion.apply(rigs[1], 'walk1', move=False, body='male')
+assert scene.frame_end == short.frame_range[1]
+""")
+
+
+@pytest.mark.skipif(not BLENDER.exists(), reason="requires Blender")
 def test_unreal_export_preserves_mixed_clip_durations(tmp_path):
     clip = make_clip(name="native24")
     for variant in clip["types"].values():

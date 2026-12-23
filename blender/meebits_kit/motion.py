@@ -182,7 +182,11 @@ def apply(rig, name, move=True, body=None, start=1, *, preserve_fps=False):
     end = max(ceil(frames[-1]), start + 1)
     if keep_fps:
         scene.frame_start = min(scene.frame_start, start)
-        scene.frame_end = max(scene.frame_end, end)
+        for obj in scene.objects:
+            anim = obj.animation_data
+            if anim and anim.action and "meebit_motion" in anim.action:
+                end = max(end, ceil(anim.action.frame_range[1]))
+        scene.frame_end = end
     else:
         scene.render.fps, scene.render.fps_base = clip_fps, 1.0
         scene.frame_start, scene.frame_end = start, end
