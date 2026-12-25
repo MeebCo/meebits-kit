@@ -1,84 +1,79 @@
 # Meebits Kit
 
-Bring any Meebit into Blender or Unreal Engine by its token number.
+**122 official motions and rigged 3D characters, delivered as files you keep.** Use them in Blender, Unreal Engine,
+three.js, Godot or Unity.
 
-**[MeebMouth](#meebmouth) is for Human Meebits only.**
-You may not use a Meebit commercially unless you own it or have a valid licence from
-its holder covering that use. **Public use is noncommercial only.**
+![Male, female and Visitor Meebits in six of the motions](docs/images/motions.png)
 
-![Five Meebits rendered by the kit with the house look](docs/images/lineup.png)
+Type a number and you get that Meebit at the right scale, with its own materials, on a real skeleton. Then pick a
+motion. There are 23 core clips (idles, walks, runs, chats, greetings, presenting) and 99 more made in Cascadeur:
+sitting, standing up, stairs, conversation, classroom, coding, props and reactions. Each one is a plain JSON file with
+a version for every Meebit skeleton, and the kit picks the right one for you.
 
-Type a number and you get that Meebit at the right scale, with its own materials, in the standard
-arms-down pose. Then make it move with any of the 23 motions Bailey made for MeebCo: idles, walks,
-runs, chats, greetings and presenting gestures. In Blender, one more click sets up the house look MeebCo
-uses for its films: AgX, a warm low sun, a plain floor and a camera at the Meebits' eye level. Every
-image in this README was rendered by the kit itself.
+There's no account and no API key. The kit downloads a character once, and after that it's a GLB on your disk. The
+motions are files in this repo.
+
+In Blender, one more click sets up the house look MeebCo uses for its films: AgX, a warm low sun, a plain floor and a
+camera at the Meebits' eye level. Every image in this README was rendered by the kit itself.
+
+> **Before you ship something:** the code, the motions and MeebMouth are MIT. The characters are not.
+> See [Rights](#rights) for what is settled today and what is still coming.
 
 | Where | What |
 |---|---|
 | [`blender/meebits_kit`](blender/meebits_kit) | The Blender add-on (Blender 4.2 or newer, tested on 5.2) |
+| [`blender/meebits_kit/motions`](blender/meebits_kit/motions) | All 122 official motions as plain JSON any engine can read |
 | [MeebMouth](blender/meebits_kit/MeebMouth.md) | Speech, blinks and lip sync for Human Meebits only, in Blender 5.2 or newer |
 | [`unreal`](unreal) | The Unreal Engine importer (tested on 5.9) |
-| [`blender/meebits_kit/motions`](blender/meebits_kit/motions) | Bailey's 23 motions, as plain JSON any engine can read |
+| [`scripts/bake_motions_glb.py`](scripts/bake_motions_glb.py) | Batch-bakes motions to game-ready animation-only GLB clips with automated rig QA |
+| [`scripts/qa_motions.py`](scripts/qa_motions.py) | Audits motion JSON files offline (schema, axes, ground contact, loop seams) without Blender |
 | [`tools/render.py`](tools/render.py) | Renders Meebits with the house look from the command line |
 | [`tools/wallpaper.py`](tools/wallpaper.py) | Makes an iPhone spatial Lock Screen wallpaper of any Meebit |
-| [`scripts/bake_motions_glb.py`](scripts/bake_motions_glb.py) | Batch-bakes all 23 Bailey motions to game-ready GLB clips with rig QA |
-| [`.claude/skills/meebit-wallpaper`](.claude/skills/meebit-wallpaper) | A Claude Code skill that makes the wallpaper for you |
+| [`.claude/skills/meebit-wallpaper`](.claude/skills/meebit-wallpaper) | A Claude Code skill that renders and checks the spatial wallpaper for you |
+| [`AGENTS.md`](AGENTS.md) | Read this first if you are a coding agent |
 
 ## Blender
 
 ### Install
 
-1. [Download the Blender extension](https://github.com/MeebCo/meebits-kit/releases/download/v0.2.1/meebits_kit-0.2.1.zip)
-   or build it from the repository root with Blender 5.2 or newer.
+1. [Download the Blender extension (`meebits_kit-0.3.0.zip`)](https://github.com/MeebCo/meebits-kit/releases/download/v0.3.0/meebits_kit-0.3.0.zip)
+   with all 122 motions included, or build it from the repository root with Blender 5.2 or newer:
 
    ```bash
    mkdir -p dist
    blender --command extension build --source-dir blender/meebits_kit --output-dir dist
    ```
 
-2. In Blender, go to Edit > Preferences > Get Extensions, open the menu in the top right corner, choose
-   Install from Disk and pick `meebits_kit-0.2.1.zip`.
-3. Turn on Allow Online Access under Preferences > System. The kit downloads each Meebit from the MeebCo
-   CDN the first time you load it and keeps a copy, so the second load works offline.
+2. In Blender, go to **Edit > Preferences > Get Extensions**, open the menu in the top right corner, choose **Install from Disk**, and pick `meebits_kit-0.3.0.zip`.
+3. Turn on **Allow Online Access** under **Preferences > System**. The kit downloads each Meebit GLB from the MeebCo CDN the first time you load it and keeps a local copy, so every later load works offline.
 
 ### Use
 
-Open the sidebar in the 3D view (N) and find the Meebits tab.
+Open the sidebar in the 3D view (`N`) and find the **Meebits** tab.
 
-- **Token**: the Meebit's token number, 1 to 20000.
+- **Token**: the Meebit's number, 1 to 20000.
 - **Pose**: arms down (the standard pose) or the T-pose the model ships in.
-- **Load Meebit** puts the Meebit at the 3D cursor, feet on the cursor, facing -Y. Load as many as you
-  like; each one gets its own collection.
-- **Pose Meebits** changes the pose of the selected Meebits.
-- **Motion** and **Play Motion** put one of Bailey's motions on the selected Meebits; press Play in the
-  timeline to watch. With **Walk forward** on, walks and runs carry the Meebit forward at the pace of
-  its feet. **Stop** takes the motion off.
-- **House Look** adds the lights, sky, floor and camera, sets AgX and Cycles, and frames every Meebit in
-  the scene in a 4:5 portrait. Run it again after you move things and it reframes.
+- **Load Meebit** places the Meebit at the 3D cursor, feet on the cursor, facing `-Y`. Load as many as you like; each one gets its own collection.
+- **Pose Meebits** switches the pose of the selected Meebits.
+- **Motion** and **Play Motion** apply any of the 122 official motions to the selected Meebits; press Play in the timeline to watch. With **Walk forward** enabled, walks and runs carry the Meebit forward at the pace of its feet. **Stop** clears the motion.
+- **House Look** adds lights, sky, floor, and camera, sets AgX and Cycles, and frames every Meebit in the scene in a 4:5 portrait. Run it again after moving characters and it reframes.
 - **Render** renders the camera view.
 
-The rig is still a normal armature, so you can pose it by hand or animate it from there.
+The rig is a normal Blender armature, so you can pose it by hand or layer additive adjustments on top of any motion clip.
 
 ![Meebit 8506 with the house look](docs/images/08506.png)
 
 ### MeebMouth
 
-**Human Meebits only, in Blender 5.2 or newer.** Use a Meebit you own, one the holder has
-licensed to you for your project or one explicitly available for noncommercial public use.
-Check the [artwork rights](#rights) before you start.
+**Human Meebits only, in Blender 5.2 or newer.** Check [Rights](#rights) before you start.
 
-Bailey built MeebMouth for MeebCo. The Geometry Nodes modifier opens a mouth in the head,
-moves the teeth and tongue and animates the eyelids. The original model stays intact.
+Bailey built MeebMouth for MeebCo. The Geometry Nodes modifier opens a mouth in the head, moves the teeth and tongue, and animates the eyelids while leaving the original model mesh intact.
 
 1. Load your Human Meebit and leave its rig selected in Object Mode.
 2. Open **Meebits > MeebMouth | Humans only** in the sidebar and click **Add MeebMouth**.
-3. Press Play for automatic speech and blinks. For a recording, set the playhead to the
-   start of the line and choose **Import Rhubarb JSON**. Add the audio separately.
+3. Press Play for automatic speech and blinks. For recorded dialogue, place the playhead at the start of the line and choose **Import Rhubarb JSON**. Add the audio separately.
 
-[MeebMouth guide and example](blender/meebits_kit/MeebMouth.md) covers the manual controls,
-the sound to shape mapping and how to time a line of dialogue. The Unreal importer loads the
-original model without this Blender modifier.
+The [MeebMouth guide and example](blender/meebits_kit/MeebMouth.md) covers manual sliders, sound-to-shape mapping, and dialogue timing. The Unreal importer loads the original model without this Blender modifier.
 
 ### From the command line
 
@@ -86,9 +81,7 @@ original model without this Blender modifier.
 blender -b --factory-startup --online-mode --python tools/render.py -- 8506 -o renders/08506.png
 ```
 
-Give it several token numbers and they stand in a row, left to right as the camera sees them.
-`--motion greet1 --frame 60` renders a moment from one of the motions. `--size 1920x1080`,
-`--samples 256`, `--pose T_POSE` and `--blend scene.blend` do what they say.
+Pass several character numbers and they stand in a row, left to right as the camera sees them. `--motion greet1 --frame 60` renders a moment from any of the 122 motions. `--size 1920x1080`, `--samples 256`, `--pose T_POSE`, and `--blend scene.blend` do what they say.
 
 ### From your own scripts
 
@@ -97,95 +90,59 @@ import sys
 sys.path.insert(0, "/path/to/meebits-kit/blender")
 from meebits_kit import core, look, motion
 
-rig = core.load(8506)          # download, import, arms down; returns the armature
-motion.apply(rig, "walk1")     # one of Bailey's motions, as an action on the rig
+rig = core.load(8506)          # download once, import, arms down; returns the armature
+motion.apply(rig, "walk1")     # any of the 122 official motions as an action on the rig
 look.apply()                   # the house look, framing every Meebit in the scene
 ```
 
-## iPhone spatial wallpapers
+## 122 official motions
 
-![Meebits 8506 and 2785 in the space capsule and the gift box, with a Lock Screen clock drawn on top](docs/images/wallpapers.png)
+![Five Meebits rendered by the kit with the house look](docs/images/lineup.png)
 
-*Wallpapers made by the kit, with the Lock Screen clock and buttons drawn on top to show where they land.*
+Every clip in [`blender/meebits_kit/motions`](blender/meebits_kit/motions) comes in three skeleton versions: `male` (also shared by Pig, Elephant, Robot, Skeleton, and Dissected Meebits), `female`, and `visitor`. The kit measures the character's shoulder-to-wrist arm length and picks the matching skeleton automatically.
 
-iOS 26 can turn a Lock Screen photo into a spatial scene: it cuts out the subject, slides the clock in
-behind it and moves the layers as you tilt the phone. It works out the depth by itself, so the picture
-has to separate cleanly on its own. We made a set of these for our own phones and kept what worked.
+| Pack | Clips | Frame rate | Examples |
+|---|---:|---:|---|
+| Bailey core | 23 | 30 fps | `idle1` to `idle5`, `walk1` to `walk5`, `run1` to `run3`, `chat1` to `chat3`, `greet1` to `greet4`, `present1` to `present3` |
+| 01 Standing idles | 13 | 24 fps | `idle_arms_crossed_idle_var_a`, `idle_hands_in_pockets_idle_var_a`, `idle_phone_call_standing_var_a` |
+| 02 Sitting idles | 18 | 24 fps | `idle_chair_neutral_idle_var_a` to `_f`, `idle_leaning_forward_elbows_on_desk_var_a` to `_e` |
+| 03 Transitions | 8 | 24 fps | `transition_sit_to_stand_chair_var_a`, `transition_turn_in_place_180_var_a`, `transition_walk_start_stop_var_a` |
+| 04 Locomotion | 15 | 24 fps | `locomotion_walk_casual_var_a` to `_d`, `locomotion_jog_var_a`, `locomotion_stairs_up_var_a` |
+| 05 Gestures & reactions | 14 | 24 fps | `gesture_wave_hello_var_a`, `gesture_shrug_var_a`, `gesture_clap_var_a`, `gesture_thumbs_up_var_a` |
+| 06 Conversation | 4 | 24 fps | `conversation_talking_casual_gestures_var_a`, `conversation_listening_occasional_nods_var_a` |
+| 07 Classroom | 12 | 24 fps | `classroom_raise_hand_seated_var_a`, `classroom_teacher_lecturing_gestures_var_a`, `classroom_writing_notes_seated_var_a` |
+| 08 Computer & coding | 10 | 24 fps | `computer_typing_on_laptop_focused_var_a`, `computer_pair_programming_pointing_at_screen_var_a`, `computer_celebration_code_works_fist_pump_var_a` |
+| 09 Props | 5 | 24 fps | `props_backpack_on_off_var_a`, `props_drinking_seated_var_a`, `props_headphones_on_off_var_a` |
+| **Total** | **122** | 24 / 30 fps | Full catalog and schema in [`blender/meebits_kit/motions/README.md`](blender/meebits_kit/motions/README.md) |
 
-```bash
-blender -b --factory-startup --online-mode --python tools/wallpaper.py -- 8506 --preview
-blender -b --factory-startup --online-mode --python tools/wallpaper.py -- 8506
-```
+60 clips loop and 62 play once. Each file says which in its `loop` field. Props such as chairs, desks, phones and stairs are not included.
 
-The first is a quick look at phone size. The second is the real one: `renders/08506_capsule_iphone.png`,
-2640 x 5736, plus a 16-bit master, a mask of the Meebit and a report. AirDrop the `_iphone.png` to your
-phone, add it as a Lock Screen wallpaper and turn on the spatial scene.
-
-Two scenes so far:
-
-- `--scene capsule` (the default): a white space capsule with its hatch open onto a close, detailed Earth,
-  built in layers (surface, city lights, clouds, atmosphere) so the tilt has something to work with. The
-  Earth maps are NASA's; the kit downloads them the first time, about 75 MB, and keeps them.
-- `--scene giftbox`: your Meebit standing in an opened Christmas present with its back folded down flat, so
-  the room shows behind its whole body: wrapped presents, a lit tree and snow outside the window.
-
-What the kit takes care of, so you don't have to find it out the way we did:
-
-- **The clock.** iOS zooms the wallpaper 1.15x. If the Meebit's head covers too much of the digits, iOS
-  puts the clock in front of it and the effect is gone. The kit frames every Meebit so its head overlaps
-  the digits by about 17%, with its feet clear of the flashlight and camera buttons.
-- **Sharpness.** iOS renders the cut-out subject much softer than the background. A phone-size file looked
-  blurry on the phone; the same render at 2x looked sharp. So the phone file is the 2x render.
-- **The cut-out.** The report measures how well the Meebit's outline stands out from the background, since
-  a weak edge gives a ragged cut-out.
-- **The look.** Eye level, a level camera, the Meebit's own colours with a polished plastic finish, lights
-  that only touch the Meebit, and a dark area behind the clock so it stays readable.
-
-**With Claude Code**: open Claude Code in this folder and ask for "a spatial wallpaper of Meebit 8506". The
-[`meebit-wallpaper`](.claude/skills/meebit-wallpaper/SKILL.md) skill runs the preview, reads the checks,
-renders the full size and tells you how to put it on your phone. To use it from any folder, copy
-`.claude/skills/meebit-wallpaper` into `~/.claude/skills/`. The skill also lists what we learned, if you
-want to build a scene of your own.
-
-From your own scripts:
-
-```python
-from meebits_kit import wallpaper
-
-wallpaper.make(8506, "giftbox", "renders")   # build, render, check; returns the report
-wallpaper.build(8506, "capsule")             # or just build the scene and render it yourself
-```
-
-## Motions
-
-![Male, female and Visitor Meebits in six of the motions](docs/images/motions.png)
-
-Bailey made 23 motions for MeebCo: `idle1` to `idle5`, `walk1` to `walk5`, `run1` to `run3`, `chat1` to
-`chat3`, `greet1` to `greet4` and `present1` to `present3`. Each comes in three versions, made for the
-three Meebit skeletons: male (which Pigs, Elephants, Robots, Skeletons and Dissected Meebits share),
-female and Visitor. The kit measures the Meebit's arms and picks the right one.
-
-Greetings and presenting play once; everything else loops. Walks and runs are baked in place, with
-their speed over the ground stored next to them. The files are plain JSON, and
-[the format](blender/meebits_kit/motions/README.md) is documented, so you can play them anywhere.
+Walks and runs are baked in place with their ground speed stored beside the keyframes (`speed`, in metres per second). The files are plain JSON, documented in [`blender/meebits_kit/motions/README.md`](blender/meebits_kit/motions/README.md), so you can play them in Three.js, Godot, Unity, Unreal, or your own engine.
 
 ### Batch-bake to game-ready GLB clips
 
-To bake all 23 motions for `male`, `female`, and `visitor` skeletons into lightweight animation-only `.glb`
-clips (ready for Spawn 7, Three.js, Godot, or Unreal) with a `manifest.json` and automated rig QA checks:
+Bake motions for `male`, `female`, and `visitor` skeletons into lightweight animation-only `.glb` clips (ready for Three.js, Godot, Unity, or Unreal) with a `manifest.json` and automated rig QA checks:
 
 ```bash
 blender -b --factory-startup --online-mode --python-exit-code 1 --python scripts/bake_motions_glb.py -- \
-  --output-dir /tmp/bailey_motions_glb \
-  --contact-sheet /tmp/bailey_rig_qa.png
+  --output-dir /tmp/meebits_motions_glb \
+  --contact-sheet /tmp/meebits_rig_qa.png
 ```
 
-The automated rig QA checks verify zero foot-twist wiggle on `thigh`/`calf`/`foot` local X, backward-only
-knee bend on `calf` local Y, both arms lowered out of T-pose (no mirrored arm-up axis bug), and clean
-ground contact near `z = 0`. Run the unit and headless Blender smoke tests with:
+Check the motion files without Blender (Python 3.10 or newer):
 
 ```bash
-python3 -m unittest discover -s tests -v
+python3 scripts/qa_motions.py blender/meebits_kit/motions --strict
+```
+
+Today 119 of the 122 pass. Three have small known flaws: `chat1` and `chat2` show a visible jump where the loop restarts,
+and the feet float for a few frames in the female version of `locomotion_stairs_up_var_a`.
+
+Run the tests, also on Python 3.10 or newer:
+
+```bash
+python3 -m pip install pytest
+python3 -m pytest tests
 ```
 
 ## Unreal Engine
@@ -194,70 +151,72 @@ python3 -m unittest discover -s tests -v
 py "/path/to/meebits-kit/unreal/meebits_kit_unreal.py" 8506
 ```
 
-Type that into the Output Log with the command box set to Cmd. Once it finishes you have:
+Run that in the Output Log with the command box set to `Cmd`. Once it finishes you have:
 
-- `/Game/Meebits/Meebit_08506/Meebit_08506`: one skeletal mesh with a material slot for each part
+- `/Game/Meebits/Meebit_08506/Meebit_08506`: one skeletal mesh with a material slot per part
 - its skeleton and physics asset
 - `ArmsDown`: an animation that holds the standard pose
-- Bailey's 23 motions as animations (`idle1`, `walk1` and so on), in the version for this Meebit's
-  skeleton. Walks and runs play in place
-- the materials and textures (`head_BaseColor`, `head_ORM`, `head_Normal` and so on)
+- the official motion clips as animations in the version for this Meebit's skeleton (pass `motions=[...]` to pick a subset, or `motions="none"`)
+- clean PNG textures and materials (`head_BaseColor`, `head_ORM`, `head_Normal`, and so on)
 
-The Meebit is also placed in the open level, standing in the ArmsDown pose. It is in centimetres and,
-like the mannequin's mesh, faces +Y. From Python you get more control:
+The Meebit is placed in the open level in the `ArmsDown` pose, scaled to centimetres and facing `+Y`. From Python inside Unreal:
 
 ```python
 import meebits_kit_unreal as mk          # add the unreal folder to Project Settings > Python > Additional Paths
 mk.import_meebit(8506, location=(0, 0, 0), yaw=-90)
 mk.import_meebit(1, place=False)         # import only
-mk.import_meebit(3, motions=["idle1", "walk1"])   # only these motions; motions="none" for none
+mk.import_meebit(3, motions=["idle1", "walk1"])   # selected clips only; motions="none" for none
 ```
 
-You need the Python Editor Script Plugin turned on in the project, and Blender installed. You never
-have to open Blender: Unreal's glTF importer can't read the web models as they are (meshopt geometry and
-WebP textures), so the kit runs Blender in the background to write a plain copy first. It finds Blender
-in the usual install places; if yours is somewhere else, set `MEEBITS_BLENDER` to the Blender program.
+Turn on the **Python Editor Script Plugin** in Unreal and keep Blender installed. You never have to open Blender by hand: Unreal's glTF importer cannot read meshopt geometry and WebP textures directly, so the kit invokes Blender in the background to write a plain GLB with PNG textures first. Set `MEEBITS_BLENDER` if Blender lives in a custom path.
 
-The rig uses the UE5 mannequin's 87 bone names. We haven't tested mannequin animations on it yet.
+## iPhone spatial wallpapers
+
+![Meebits 8506 and 2785 in the space capsule and the gift box, with a Lock Screen clock drawn on top](docs/images/wallpapers.png)
+
+*Wallpapers made by the kit, with the Lock Screen clock and buttons drawn on top to show where they land.*
+
+iOS 26 turns a Lock Screen photo into a spatial scene when the subject separates cleanly from the background. The kit frames the head against the clock digits, renders at 2x resolution (`2640 x 5736`) so the cut-out stays sharp, and outputs a JSON quality report.
+
+```bash
+blender -b --factory-startup --online-mode --python tools/wallpaper.py -- 8506 --preview
+blender -b --factory-startup --online-mode --python tools/wallpaper.py -- 8506
+```
+
+Two scenes ship in the kit: `--scene capsule` (default; uses NASA Visible Earth maps downloaded once, about 75 MB) and `--scene giftbox`. Open Claude Code in this repo and ask for a spatial wallpaper to run the [`meebit-wallpaper`](.claude/skills/meebit-wallpaper/SKILL.md) skill automatically.
 
 ## The models
 
-- The kit downloads the same files the MeebCo site uses:
-  `https://cdn.meebco.com/meebco-site/glb/<token>.glb`, with the token as five digits (`08506.glb`).
-  They are about 375 KB each.
-- A Meebit is eight skinned parts (body, head, jaw, hat, upper, lower, legs, shoes), each with a base
-  colour, an ORM map and a normal map, on one rig: 87 bones, or 95 for female Meebits.
-- They come in a T-pose, in metres, facing -Y in Blender, with the Meebit's left side at +X.
-- Downloads are cached in Blender's own folder for the add-on. Scripts outside the add-on use
-  `~/Library/Caches/meebits-kit` on a Mac, `%LOCALAPPDATA%\meebits-kit` on Windows and
-  `~/.cache/meebits-kit` on Linux. Set `MEEBITS_KIT_CACHE` to use another folder.
-- No model files live in this repo.
+- The kit fetches standard GLB files from `https://cdn.meebco.com/meebco-site/glb/<id>.glb`, zero-padded to five digits (`08506.glb`), about 375 KB each.
+- Each Meebit has up to eight skinned parts (body, head, jaw, hat, upper, lower, legs, shoes), each with base colour, ORM, and normal maps, on one rig: 87 bones (UE5 mannequin bone naming), or 95 bones for female Meebits.
+- Models ship in a T-pose, in metres, facing `-Y` in Blender (and `+Z` in glTF/Three.js), with the character's left side at `+X`.
+- Downloads cache locally in Blender's extension folder when used as an add-on, or `~/Library/Caches/meebits-kit` on macOS, `%LOCALAPPDATA%\meebits-kit` on Windows, and `~/.cache/meebits-kit` on Linux. Override with `MEEBITS_KIT_CACHE`.
+- No character model files live inside this repository.
+
+## Using with coding agents
+
+Read [`AGENTS.md`](AGENTS.md) if you are connecting Claude Code, Codex, Cursor, or another coding agent to this repository. It documents the Python API, the 122-motion JSON schema, glTF coordinate conversion, and QA commands so agents do not improvise broken bone rotations from scratch.
 
 ## Rights
 
-The MIT licence covers the kit's code, Bailey's motions and the MeebMouth node group.
-The Meebit models and artwork remain subject to the
-[Meebits NFT License Terms](https://meebits.com/legal/license).
+**Settled today.** The kit's code, all 122 motions and the MeebMouth node group are under the [MIT licence](LICENSE).
+Use them in commercial work, change them and ship them.
 
-**Unauthorized commercial use of a Meebit is prohibited.** For each Human Meebit in your
-project, check which permission applies.
+**The characters are separate.** MIT does not cover the Meebit models or artwork, and unauthorized commercial use of a
+Meebit is prohibited. Today you can use a character if one of these is true:
 
-- **You own it.** You may use it commercially and license others to use it under the
-  [Meebits NFT License Terms](https://meebits.com/legal/license).
-- **You have a licence from the holder.** Use the Meebit only as that licence allows.
-  A holder can hire an animator or license a brand to use their Meebit in a campaign.
-- **It is explicitly available for public use.** Follow the public-use terms.
-  Public use is noncommercial only. It does not authorize ads, sponsorships, brand
-  promotions, paid client work, merchandise or monetized content. This includes ads
-  that are free to watch.
+- **You own it.** The [holder licence](https://meebits.com/legal/license) covers personal and commercial use of that
+  Meebit, for as long as you hold it.
+- **You have a licence from its holder.** Use the Meebit only as that licence allows.
 
-If none of these permissions applies, do not use the Meebit. Downloading a model,
-animating it with MeebMouth or modifying it with AI gives you no rights to the artwork.
+**There are no public use terms yet.** Earlier versions of this README pointed to some. The holder licence page doesn't
+contain any, so please don't rely on that wording.
 
-The Earth in the wallpaper capsule uses NASA's Blue Marble, Black Marble and GEBCO relief maps (NASA
-Visible Earth and Earth Observatory). They aren't in this repo either: the kit downloads them from NASA.
-Credit NASA if you share an image that shows the Earth.
+**What's coming.** MeebCo is preparing a plain-language Builder Licence covering a named cast of company-owned characters,
+so builders can create with them without holding one themselves.
 
-## Licence
+Downloading a model, animating it, converting it or changing it with AI gives you no rights to the artwork. The Meebits
+and MeebCo names and logos are trademarks of MeebCo and are not covered by the MIT licence.
 
-[MIT](LICENSE), for the code, the motions and MeebMouth.
+The Earth in the wallpaper capsule uses NASA's Blue Marble, Black Marble and GEBCO relief maps (NASA Visible Earth and
+Earth Observatory). The kit downloads them from NASA. Credit NASA if you share an image that shows the Earth.

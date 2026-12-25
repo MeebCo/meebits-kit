@@ -1,7 +1,8 @@
 # Motions
 
-23 motions made by Bailey for MeebCo: five idles, five walks, three runs, three chats, four greetings and
-three presenting gestures. Each one comes in three versions, one per Meebit skeleton:
+122 motions made for MeebCo. 23 are the core set by Bailey: five idles, five walks, three runs, three chats, four
+greetings and three presenting gestures. The other 99 were made in Cascadeur and are listed below. Each one comes in
+three versions, one per Meebit skeleton:
 
 | Skeleton | Meebits | Shoulder to wrist |
 |---|---|---|
@@ -182,14 +183,14 @@ worn props separately, and provide a seat for the seated clips.
 
 ## The file format
 
-One JSON file per motion. The 23 official motions were written by
+One JSON file per motion. The 23 core motions were written by
 [`tools/export_motions.py`](../../../tools/export_motions.py). The format is plain data, so you can
 play these in any engine.
 
 ```text
 {
   "name": "walk1", "fps": 30, "category": "walk",
-  "loop": true,            false for greet and present, which play once
+  "loop": true,            false for motions that play once, such as greet and present
   "travel": true,          walks and runs; they are baked in place
   "by": "Bailey, MeebCo",
   "types": {

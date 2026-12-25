@@ -5,13 +5,9 @@ You must own each Meebit you use commercially or have a valid licence from its h
 covering that use. Check each character in your project.
 
 - **You own it.** You may use it commercially and license others to use it under the
-  [Meebits NFT License Terms](https://meebits.com/legal/license).
+  [holder licence](https://meebits.com/legal/license).
 - **You have a licence from the holder.** Use the Meebit only as that licence allows.
   A holder can hire an animator or license a brand to use their Meebit in a campaign.
-- **It is explicitly available for public use.** Follow the public-use terms.
-  Public use is noncommercial only. It does not authorize ads, sponsorships, brand
-  promotions, paid client work, merchandise or monetized content. This includes ads
-  that are free to watch.
 
 If none of these permissions applies, do not use the Meebit. Downloading a model,
 animating it with MeebMouth or modifying it with AI gives you no rights to the artwork.
@@ -22,7 +18,7 @@ The MIT licence covers the software, including the nodes. It grants no rights to
 
 ## Try it in Blender 5.2 or newer
 
-1. Install the [Meebits Kit extension](https://github.com/MeebCo/meebits-kit/releases/tag/v0.2.1)
+1. Install the [Meebits Kit extension](https://github.com/MeebCo/meebits-kit/releases/tag/v0.3.0)
    from disk. In the 3D Viewport press **N**, open **Meebits**, enter the token number of
    your Human Meebit and click **Load Meebit**.
 2. Select one rig in Object Mode. In **MeebMouth | Humans only**, click **Add MeebMouth**.
