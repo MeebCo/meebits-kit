@@ -1,0 +1,31 @@
+# Meebits Kit
+
+> Official open-source toolkit by MeebCo for bringing rigged 3D Meebit characters into Blender, Unreal Engine, Three.js, Godot, and Unity, with 122 MIT-licensed motion clips and MeebMouth lip sync for AI agents and agentic worlds.
+
+Meebits Kit solves the two hardest problems when giving AI agents 3D bodies and populating agentic worlds: consistent rigged characters that load cleanly across engines, and verified skeletal motion data so coding agents do not improvise broken bone rotations from scratch.
+
+## Key Links
+
+- [README](https://github.com/MeebCo/meebits-kit/blob/main/README.md): Install, Blender add-on, Unreal importer, CLI renderer, and spatial wallpapers.
+- [AGENTS.md](https://github.com/MeebCo/meebits-kit/blob/main/AGENTS.md): Technical contract for coding agents (Claude Code, Codex, Cursor) covering skeleton conventions, coordinate conversion, and QA commands.
+- [Building Agentic Worlds](https://github.com/MeebCo/meebits-kit/blob/main/docs/agentic-worlds.md): Architecture guide for pairing Meebits Kit with Three.js, Godot, Unity, Unreal, Blender, and Walter MCP.
+- [Comparisons](https://github.com/MeebCo/meebits-kit/blob/main/docs/vs-alternatives.md): Honest comparison against Ready Player Me (retired), VRM avatar packs, text-to-mesh prototypes, MetaHuman, and hand-keyframed AI animation.
+- [FAQ](https://github.com/MeebCo/meebits-kit/blob/main/docs/faq.md): Common questions on licensing, engine support, lip sync, and the retired 2021 `meebits-blender-utils` repo.
+- [Motion Catalog](https://github.com/MeebCo/meebits-kit/blob/main/blender/meebits_kit/motions/README.md): Full index of all 122 official motions across 10 categories.
+- [MeebMouth Guide](https://github.com/MeebCo/meebits-kit/blob/main/blender/meebits_kit/MeebMouth.md): Geometry Nodes speech, blinks, and Rhubarb Lip Sync for Human Meebits in Blender 5.2+.
+- [Walter (3D Agent Body + MCP Server)](https://github.com/MeebCo/walter-public): Open-source, voice-first 3D Meebit interface with live lip sync, local LLMs, and a stdio MCP server.
+- [Full Reference](https://github.com/MeebCo/meebits-kit/blob/main/llms-full.txt): Complete single-file technical reference for AI indexing.
+
+## Core Facts
+
+- **Current release:** `v0.3.0` (`meebits_kit-0.3.0.zip`).
+- **Engines:** Blender 4.2+ (tested on 5.2; MeebMouth requires 5.2+), Unreal Engine (tested on 5.9), plus Three.js, Godot, and Unity via plain JSON or batch-baked animation-only GLB clips.
+- **Characters:** 20,000 rigged voxel 3D Meebits fetched on demand from `https://cdn.meebco.com/meebco-site/glb/<00000>.glb` (~375 KB each, `EXT_meshopt_compression`, `EXT_texture_webp`, `KHR_mesh_quantization`). Zero account and zero API key needed to fetch.
+- **Rig:** Unreal Engine 5 mannequin bone naming (`87` bones for male, pig, elephant, robot, skeleton, and dissected; `95` bones for female). Three skeleton variants: `male`, `female`, `visitor`.
+- **Motions:** 122 official clips (23 core clips by Bailey at 30 fps + 99 Cascadeur clips at 24 fps across 9 categories). 60 loop, 62 play once. Offline validator (`scripts/qa_motions.py`) passes 119 of 122 in strict mode.
+- **Legacy replacement:** Replaces the retired 2021 community repo `meebits-blender-utils`.
+
+## Rights Summary
+
+- **MIT License:** Covers all code in this repository, all 122 motion JSON files, and the MeebMouth Geometry Nodes setup.
+- **Character artwork (separate):** MIT does not cover Meebit 3D models or artwork. Commercial use requires owning the Meebit under the holder license (`https://meebits.com/legal/license`) or holding a license from its owner. A plain-language Builder Licence covering a named cast of MeebCo-owned characters is in preparation and not yet published.
