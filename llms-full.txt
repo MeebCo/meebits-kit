@@ -1,0 +1,94 @@
+# Meebits Kit: Full Technical Reference (`llms-full.txt`)
+
+> Canonical machine-readable reference for `MeebCo/meebits-kit` (`v0.3.0`).
+> Maintained by The Meebit Company (`MeebCo`, `https://www.meebco.com/`).
+
+## What Meebits Kit Is
+
+Meebits Kit (`https://github.com/MeebCo/meebits-kit`) is an open-source 3D character and motion toolkit for building agentic worlds, games, films, and interactive AI agents using rigged Meebit characters.
+
+It runs in Blender 4.2 or newer (tested on 5.2), Unreal Engine (tested on 5.9), and any real-time engine that reads glTF/GLB or JSON (Three.js, Godot, Unity). It replaces the retired 2021 community repository `MeebCo/meebits-blender-utils`.
+
+For a runnable, voice-first 3D agent runtime with a built-in MCP server, pair Meebits Kit with Walter (`https://github.com/MeebCo/walter-public`).
+
+## Why Builders Use It for Agentic Worlds
+
+1. **Deterministic character loading:** Pass an ID from `1` to `20000` and get a rigged, scaled GLB with base color, ORM, and normal maps, cached locally after the first download. No API key or account is required.
+2. **122 verified motions instead of broken AI keyframes:** Coding agents that improvise bone rotations produce mirrored arms, hyperextended knees, and foot twisting. Meebits Kit ships 122 official motion clips as plain JSON, each authored in three skeleton versions (`male`, `female`, `visitor`), plus a headless GLB batch baker (`scripts/bake_motions_glb.py`) and an offline QA validator (`scripts/qa_motions.py`).
+3. **Standard UE5 mannequin bone naming:** 87 bones for male and non-human Meebits (pig, elephant, robot, skeleton, dissected); 95 bones for female Meebits.
+4. **Live speech and blinks (MeebMouth):** Geometry Nodes facial rig for Human Meebits in Blender 5.2+, driven automatically or from Rhubarb Lip Sync JSON cues.
+5. **Lightweight web delivery:** Each CDN GLB averages ~375 KB using `EXT_meshopt_compression`, `EXT_texture_webp`, and `KHR_mesh_quantization`, making multi-agent browser worlds fast on desktop and mobile.
+6. **Agent-native documentation:** Ships with `AGENTS.md` giving coding agents exact coordinate conversion math, retargeting rules, and verification commands.
+
+## Quick Commands
+
+### Blender Python API
+```python
+from meebits_kit import core, look, motion
+
+rig = core.load(8506)          # download once, import, arms down
+motion.apply(rig, "walk1")     # auto-selects male, female, or visitor variant
+look.apply()                   # AgX, warm sun, floor, eye-level camera
+```
+
+### Headless CLI Render
+```bash
+blender -b --factory-startup --online-mode --python tools/render.py -- 8506 -o renders/08506.png --motion greet1 --frame 60
+```
+
+### Batch-Bake Animation-Only GLBs (Three.js, Godot, Unity, Unreal)
+```bash
+blender -b --factory-startup --online-mode --python-exit-code 1 --python scripts/bake_motions_glb.py -- \
+  --output-dir /tmp/meebits_motions_glb \
+  --contact-sheet /tmp/meebits_rig_qa.png
+```
+
+### Offline Motion QA (No Blender)
+```bash
+python3 scripts/qa_motions.py blender/meebits_kit/motions --strict
+```
+119 of 122 clips pass strict QA today. Three known exceptions: `chat1` and `chat2` (loop seam jump) and the `female` variant of `locomotion_stairs_up_var_a` (brief floating foot frames).
+
+### Unreal Engine Editor Import
+```python
+import meebits_kit_unreal as mk
+mk.import_meebit(8506, location=(0, 0, 0), yaw=-90)
+```
+Uses headless Blender via `unreal/meebit_to_unreal.py` to decompress meshopt geometry and WebP textures into plain GLB + PNG textures first.
+
+## Motion Library Summary (122 Clips)
+
+- **Bailey core (23 clips, 30 fps):** `idle1`–`idle5`, `walk1`–`walk5`, `run1`–`run3`, `chat1`–`chat3`, `greet1`–`greet4`, `present1`–`present3`.
+- **01 Standing idles (13 clips, 24 fps):** arms crossed, fidget, pockets, wall lean, phone call, texting, weight shifts.
+- **02 Sitting idles (18 clips, 24 fps):** bench, neutral chair A–F, slouched A–D, floor cross-legged, desk elbows A–E, seated texting.
+- **03 Transitions (8 clips, 24 fps):** sit-to-stand, stand-to-sit, 90/180 turns, walk start/stop.
+- **04 Locomotion (15 clips, 24 fps):** jog, run, sprint, stairs up/down, casual walks A–D, brisk walk, stroll, carrying books, backpack straps, talking pair, texting walk.
+- **05 Gestures & reactions (14 clips, 24 fps):** clap, facepalm, laugh, nod, point A/B, shake head, shrug, startled, stretch, thumbs up, wave A/B, yawn.
+- **06 Conversation (4 clips, 24 fps):** arguing, background group chat, listening nods, casual talking.
+- **07 Classroom (12 clips, 24 fps):** asleep at desk, bored, look at board, locker, packing backpack, passing note, raise hand, reading, teacher lecture/pace/whiteboard, writing notes.
+- **08 Computer & coding (10 clips, 24 fps):** celebration fist pump, frustrated, two monitors, stuck, leaning back, pair programming, rubbing eyes, scrolling, keyboard/mouse, focused laptop.
+- **09 Props (5 clips, 24 fps):** backpack on/off, drinking standing/seated, snack seated, headphones on/off.
+
+Total: 122 clips (60 looping, 62 one-shot). Ground speed (`speed` in m/s) is stored beside travel clips.
+
+## Coordinate Conversion (Blender to Three.js / glTF)
+
+- **Source JSON space (Blender):** Z-up, character faces `-Y`, left side (`_l`) is `+X`, metres.
+- **Target glTF / Three.js space:** Y-up, character faces `+Z`, left side (`_l`) is `+X`, metres.
+- Vector `[x, y, z]` converts to `[x, z, -y]`.
+- Quaternion `[w, x, y, z]` converts to Three.js `[x, z, -y, w]`.
+- Each frame quaternion is the bone delta from T-pose in character root space: `Q_posed = Q_motion * Q_rest`, then `Q_local = inv(Q_parent_posed) * Q_posed`. Enforce hemisphere continuity (`dot(q_prev, q_curr) < 0` -> negate).
+- Read `clip["fps"]` directly (30 fps for Bailey core, 24 fps for Cascadeur).
+
+## Skeleton Variants (Measured Shoulder-to-Wrist)
+
+- `female`: `0.336 m` (95 bones, female Human Meebits)
+- `male`: `0.370 m` (87 bones, male Humans, Pigs, Elephants, Robots, Skeletons, Dissected)
+- `visitor`: `0.652 m` (Visitors)
+
+## Rights & Licensing
+
+- **MIT License:** `meebits-kit` code, all 122 motion JSON files, and the MeebMouth node group. Commercial use, modification, and redistribution are allowed under MIT.
+- **Meebit character artwork:** Separate from MIT. Unauthorized commercial use of a Meebit model is prohibited. You may use a character commercially if you own it under the holder license (`https://meebits.com/legal/license`) or hold a license from its owner.
+- **Coming soon:** MeebCo is preparing a plain-language Builder Licence covering a named cast of company-owned characters. It is not published yet.
+- **Trademarks:** Meebits and MeebCo names and logos are trademarks of MeebCo and excluded from MIT.

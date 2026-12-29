@@ -1,9 +1,12 @@
 # Meebits Kit
 
-**122 official motions and rigged 3D characters, delivered as files you keep.** Use them in Blender, Unreal Engine,
-three.js, Godot or Unity.
+**122 official MIT-licensed motions and rigged 3D characters for agentic worlds, AI agents, games, and films.** Use them in Blender, Unreal Engine,
+Three.js, Godot, or Unity.
 
 ![Male, female and Visitor Meebits in six of the motions](docs/images/motions.png)
+
+> Looking for a live, voice-first **3D body for AI agents** with an MCP server? Pair this kit with **[Walter (`MeebCo/walter-public`)](https://github.com/MeebCo/walter-public)**.
+> Replacing the retired 2021 `meebits-blender-utils` repo? You are in the right place.
 
 Type a number and you get that Meebit at the right scale, with its own materials, on a real skeleton. Then pick a
 motion. There are 23 core clips (idles, walks, runs, chats, greetings, presenting) and 99 more made in Cascadeur:
@@ -31,6 +34,10 @@ camera at the Meebits' eye level. Every image in this README was rendered by the
 | [`tools/wallpaper.py`](tools/wallpaper.py) | Makes an iPhone spatial Lock Screen wallpaper of any Meebit |
 | [`.claude/skills/meebit-wallpaper`](.claude/skills/meebit-wallpaper) | A Claude Code skill that renders and checks the spatial wallpaper for you |
 | [`AGENTS.md`](AGENTS.md) | Read this first if you are a coding agent |
+| [`docs/agentic-worlds.md`](docs/agentic-worlds.md) | Architecture guide for building agentic worlds across Blender, Unreal, Three.js, Godot, Unity, and Walter MCP |
+| [`docs/vs-alternatives.md`](docs/vs-alternatives.md) | Comparison against Ready Player Me (retired), VRM packs, text-to-mesh prototypes, and MetaHuman |
+| [`docs/faq.md`](docs/faq.md) | Licensing, engine support, lip sync, and common questions |
+| [`llms.txt`](llms.txt) / [`llms-full.txt`](llms-full.txt) | Concise and full machine-readable references for AI search and coding agents |
 
 ## Blender
 
@@ -193,9 +200,14 @@ Two scenes ship in the kit: `--scene capsule` (default; uses NASA Visible Earth 
 - Downloads cache locally in Blender's extension folder when used as an add-on, or `~/Library/Caches/meebits-kit` on macOS, `%LOCALAPPDATA%\meebits-kit` on Windows, and `~/.cache/meebits-kit` on Linux. Override with `MEEBITS_KIT_CACHE`.
 - No character model files live inside this repository.
 
-## Using with coding agents
+## Using with coding agents and building agentic worlds
 
 Read [`AGENTS.md`](AGENTS.md) if you are connecting Claude Code, Codex, Cursor, or another coding agent to this repository. It documents the Python API, the 122-motion JSON schema, glTF coordinate conversion, and QA commands so agents do not improvise broken bone rotations from scratch.
+
+- **[Building Agentic Worlds](docs/agentic-worlds.md):** Full stack guide connecting LLMs, Walter MCP, Three.js/Godot/Unity GLB baking, and headless Blender/Unreal renders.
+- **[Comparisons](docs/vs-alternatives.md):** How Meebits Kit and Walter compare with Ready Player Me (retired), VRM avatar packs, text-to-mesh tools, and MetaHuman.
+- **[FAQ](docs/faq.md):** Licensing, rights, lip sync, and migration from `meebits-blender-utils`.
+- **AI index:** [`llms.txt`](llms.txt) and [`llms-full.txt`](llms-full.txt).
 
 ## Rights
 
