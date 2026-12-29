@@ -48,7 +48,14 @@ def body_type(rig):
 
 def _new_fcurve(action, rig, path, index, group):
     if hasattr(action, "fcurve_ensure_for_datablock"):          # Blender 4.4+
-        return action.fcurve_ensure_for_datablock(rig, path, index=index, group_name=group)
+        try:
+            return action.fcurve_ensure_for_datablock(rig, path, index=index, group_name=group)
+        except TypeError:
+            fc = action.fcurve_ensure_for_datablock(rig, path, index=index)
+            strip = action.layers[0].strips[0]
+            bag = strip.channelbag(rig.animation_data.action_slot)
+            fc.group = bag.groups.get(group) or bag.groups.new(group)
+            return fc
     return action.fcurves.new(path, index=index, action_group=group)
 
 
@@ -86,12 +93,14 @@ def _has_other_motion(scene, rig):
     return False
 
 
-def apply(rig, name, move=True, body=None, start=1, *, preserve_fps=False):
+def apply(rig, name, move=True, body=None, start=1, *, preserve_fps=False, set_scene_timing=True):
     """Put motion `name` on the Meebit as an action of the same name, starting at frame `start`.
 
     move: for walks and runs, also move the Meebit forward at the pace of its feet (it faces -Y).
     body: force a skeleton (male, female, visitor) instead of measuring the Meebit.
     preserve_fps: use the scene's existing rate, even without other Meebit motions in the scene.
+    set_scene_timing: when False, leave scene FPS, frame range, and playhead untouched while
+    spacing keyframes for the scene's effective FPS (including fractional rates).
     Returns the action.
     """
     clip = load(name)
@@ -101,7 +110,7 @@ def apply(rig, name, move=True, body=None, start=1, *, preserve_fps=False):
     n = len(rows)
     scene = bpy.context.scene
     clip_fps = clip.get("fps", 30)
-    keep_fps = preserve_fps or _has_other_motion(scene, rig)
+    keep_fps = (not set_scene_timing) or preserve_fps or _has_other_motion(scene, rig)
     target_fps = scene.render.fps / scene.render.fps_base if keep_fps else clip_fps
     step = target_fps / clip_fps
     frames = [start + i for i in range(n)] if step == 1 else [start + i * step for i in range(n)]
@@ -179,16 +188,17 @@ def apply(rig, name, move=True, body=None, start=1, *, preserve_fps=False):
             mod.mode_before = mod.mode_after = "REPEAT_OFFSET"
             fc.update()
 
-    end = max(ceil(frames[-1]), start + 1)
-    if keep_fps:
-        scene.frame_start = min(scene.frame_start, start)
-        for obj in scene.objects:
-            anim = obj.animation_data
-            if anim and anim.action and "meebit_motion" in anim.action:
-                end = max(end, ceil(anim.action.frame_range[1]))
-        scene.frame_end = end
-    else:
-        scene.render.fps, scene.render.fps_base = clip_fps, 1.0
-        scene.frame_start, scene.frame_end = start, end
-    scene.frame_set(start)
+    if set_scene_timing:
+        end = max(ceil(frames[-1]), start + 1)
+        if keep_fps:
+            scene.frame_start = min(scene.frame_start, start)
+            for obj in scene.objects:
+                anim = obj.animation_data
+                if anim and anim.action and "meebit_motion" in anim.action:
+                    end = max(end, ceil(anim.action.frame_range[1]))
+            scene.frame_end = end
+        else:
+            scene.render.fps, scene.render.fps_base = clip_fps, 1.0
+            scene.frame_start, scene.frame_end = start, end
+        scene.frame_set(start)
     return action
