@@ -25,6 +25,7 @@ Always drive full-body motion from the **122 official motion clips** in `blender
 | `blender/meebits_kit/motions/` | 122 official motion JSON files (23 Bailey core at 30 fps + 99 Cascadeur across 9 categories at 24 fps) |
 | `scripts/bake_motions_glb.py` | Headless Blender batch baker to animation-only `.glb` clips + automated rig QA |
 | `scripts/qa_motions.py` | Offline (no-Blender) validator for motion JSON schema, axes, contact, and loop seams |
+| `scripts/fetch_sprites.py` | On-demand fetcher & cache for official `640×640` (`8×8` × `80×80` px) 2D sprite sheets (`docs/sprite-sheets.md`) |
 | `scripts/import_cascadeur_fbx.py` | Converts baked 24 fps Cascadeur FBX clips into the 3-skeleton native JSON format |
 | `unreal/meebits_kit_unreal.py` | Unreal Engine Editor Python importer |
 | `unreal/meebit_to_unreal.py` | Headless Blender converter: decompresses meshopt/WebP CDN GLB into plain GLB + PNG textures |
@@ -42,6 +43,7 @@ Always drive full-body motion from the **122 official motion clips** in `blender
 - **Blender space:** Z-up, character faces `-Y`, character left side (`_l`) is `+X`, units in metres.
 - **glTF / Three.js space:** Y-up, character faces `+Z`, character left side (`_l`) is `+X`, units in metres.
 - **CDN GLB extensions:** Files from `https://cdn.meebco.com/meebco-site/glb/<00000>.glb` use `EXT_meshopt_compression`, `EXT_texture_webp`, and `KHR_mesh_quantization`. Tools that require uncompressed geometry or PNG textures (Unreal, Khronos glTF-Sample-Assets, VRM exporters) must decompress through Blender (see `unreal/meebit_to_unreal.py`) or `glTF-Transform`.
+- **2D Sprite Sheets:** All 20,000 official `640×640` transparent PNG sprite sheets (`8×8` grid of `80×80` px walk/run & standing cells) are served on demand at `https://files.meebits.app/sprites/<00000>.png` and mirrored in bulk on Google Drive (`https://drive.google.com/drive/folders/10IZfqYBACdmfha7cNtGccTwURUjTRtN6`). See `docs/sprite-sheets.md` and `scripts/fetch_sprites.py`.
 
 ## 4. Playing the 122 Motions Outside Blender (Three.js / Web / Godot / Unity)
 
