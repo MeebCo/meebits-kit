@@ -30,6 +30,8 @@ camera at the Meebits' eye level. Every image in this README was rendered by the
 | [`unreal`](unreal) | The Unreal Engine importer (tested on 5.9) |
 | [`scripts/bake_motions_glb.py`](scripts/bake_motions_glb.py) | Batch-bakes motions to game-ready animation-only GLB clips with automated rig QA |
 | [`scripts/qa_motions.py`](scripts/qa_motions.py) | Audits motion JSON files offline (schema, axes, ground contact, loop seams) without Blender |
+| [`scripts/fetch_sprites.py`](scripts/fetch_sprites.py) | Fetches and caches official `640×640` 2D Meebits sprite sheets on demand |
+| [`docs/sprite-sheets.md`](docs/sprite-sheets.md) | 2D sprite sheet grid spec (`8×8` × `80×80` px), on-demand CDN URL, and bulk Google Drive archive |
 | [`tools/render.py`](tools/render.py) | Renders Meebits with the house look from the command line |
 | [`tools/wallpaper.py`](tools/wallpaper.py) | Makes an iPhone spatial Lock Screen wallpaper of any Meebit |
 | [`.claude/skills/meebit-wallpaper`](.claude/skills/meebit-wallpaper) | A Claude Code skill that renders and checks the spatial wallpaper for you |
@@ -195,10 +197,11 @@ Two scenes ship in the kit: `--scene capsule` (default; uses NASA Visible Earth 
 ## The models
 
 - The kit fetches standard GLB files from `https://cdn.meebco.com/meebco-site/glb/<id>.glb`, zero-padded to five digits (`08506.glb`), about 375 KB each.
+- Official 2D sprite sheets (`640×640` transparent PNGs, `8×8` grid of `80×80` px walk/run & standing cells) are available on demand at `https://files.meebits.app/sprites/<id>.png`, in bulk on [Google Drive](https://drive.google.com/drive/folders/10IZfqYBACdmfha7cNtGccTwURUjTRtN6), or via `python3 scripts/fetch_sprites.py <id>`. See [`docs/sprite-sheets.md`](docs/sprite-sheets.md).
 - Each Meebit has up to eight skinned parts (body, head, jaw, hat, upper, lower, legs, shoes), each with base colour, ORM, and normal maps, on one rig: 87 bones (UE5 mannequin bone naming), or 95 bones for female Meebits.
 - Models ship in a T-pose, in metres, facing `-Y` in Blender (and `+Z` in glTF/Three.js), with the character's left side at `+X`.
 - Downloads cache locally in Blender's extension folder when used as an add-on, or `~/Library/Caches/meebits-kit` on macOS, `%LOCALAPPDATA%\meebits-kit` on Windows, and `~/.cache/meebits-kit` on Linux. Override with `MEEBITS_KIT_CACHE`.
-- No character model files live inside this repository.
+- No character model or sprite files live inside this repository.
 
 ## Using with coding agents and building agentic worlds
 

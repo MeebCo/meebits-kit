@@ -12,6 +12,7 @@ Meebits Kit solves the two hardest problems when giving AI agents 3D bodies and 
 - [Comparisons](https://github.com/MeebCo/meebits-kit/blob/main/docs/vs-alternatives.md): Honest comparison against Ready Player Me (retired), VRM avatar packs, text-to-mesh prototypes, MetaHuman, and hand-keyframed AI animation.
 - [FAQ](https://github.com/MeebCo/meebits-kit/blob/main/docs/faq.md): Common questions on licensing, engine support, lip sync, and the retired 2021 `meebits-blender-utils` repo.
 - [Motion Catalog](https://github.com/MeebCo/meebits-kit/blob/main/blender/meebits_kit/motions/README.md): Full index of all 122 official motions across 10 categories.
+- [2D Sprite Sheets](https://github.com/MeebCo/meebits-kit/blob/main/docs/sprite-sheets.md): Official `640×640` (`8×8` × `80×80` px) sprite sheets for all 20,000 Meebits, on-demand URL (`files.meebits.app/sprites/<00000>.png`), bulk Google Drive archive, and `scripts/fetch_sprites.py`.
 - [MeebMouth Guide](https://github.com/MeebCo/meebits-kit/blob/main/blender/meebits_kit/MeebMouth.md): Geometry Nodes speech, blinks, and Rhubarb Lip Sync for Human Meebits in Blender 5.2+.
 - [Walter (3D Agent Body + MCP Server)](https://github.com/MeebCo/walter-public): Open-source, voice-first 3D Meebit interface with live lip sync, local LLMs, and a stdio MCP server.
 - [Full Reference](https://github.com/MeebCo/meebits-kit/blob/main/llms-full.txt): Complete single-file technical reference for AI indexing.
@@ -20,7 +21,7 @@ Meebits Kit solves the two hardest problems when giving AI agents 3D bodies and 
 
 - **Current release:** `v0.3.0` (`meebits_kit-0.3.0.zip`).
 - **Engines:** Blender 4.2+ (tested on 5.2; MeebMouth requires 5.2+), Unreal Engine (tested on 5.9), plus Three.js, Godot, and Unity via plain JSON or batch-baked animation-only GLB clips.
-- **Characters:** 20,000 rigged voxel 3D Meebits fetched on demand from `https://cdn.meebco.com/meebco-site/glb/<00000>.glb` (~375 KB each, `EXT_meshopt_compression`, `EXT_texture_webp`, `KHR_mesh_quantization`). Zero account and zero API key needed to fetch.
+- **Characters:** 20,000 rigged voxel 3D Meebits fetched on demand from `https://cdn.meebco.com/meebco-site/glb/<00000>.glb` (~375 KB each, `EXT_meshopt_compression`, `EXT_texture_webp`, `KHR_mesh_quantization`), plus official `640×640` (`8×8` grid) 2D sprite sheets at `https://files.meebits.app/sprites/<00000>.png` and in bulk on Google Drive (`https://drive.google.com/drive/folders/10IZfqYBACdmfha7cNtGccTwURUjTRtN6`). Zero account and zero API key needed to fetch.
 - **Rig:** Unreal Engine 5 mannequin bone naming (`87` bones for male, pig, elephant, robot, skeleton, and dissected; `95` bones for female). Three skeleton variants: `male`, `female`, `visitor`.
 - **Motions:** 122 official clips (23 core clips by Bailey at 30 fps + 99 Cascadeur clips at 24 fps across 9 categories). 60 loop, 62 play once. Offline validator (`scripts/qa_motions.py`) passes 119 of 122 in strict mode.
 - **Legacy replacement:** Replaces the retired 2021 community repo `meebits-blender-utils`.
