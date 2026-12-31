@@ -24,7 +24,8 @@ Coding agents rarely track parent-space vs. root-space rest orientations correct
 ## What license covers the code, motions, and characters?
 
 - **MIT License:** Covers all code in `MeebCo/meebits-kit`, all 122 official motion JSON files, and the MeebMouth Geometry Nodes setup. You may use, modify, and ship them commercially.
-- **Character artwork (separate):** MIT does not cover Meebit 3D models or artwork. Commercial use of a Meebit requires owning it under the [holder license](https://meebits.com/legal/license) or holding permission from its owner. MeebCo is preparing a plain-language Builder Licence covering a named cast of company-owned characters; it is not published yet.
+- **Meebits Holder License (`https://meebits.com/legal/license`):** Holders keep full personal and uncapped commercial rights to their own Meebit(s).
+- **Meebits Public & Builder License v1.0 ([`LICENSE-ART.md`](../LICENSE-ART.md) / `https://meebits.com/legal/public-license`):** Non-holders may build Meebits into games, apps, AI agents, agentic worlds, videos, streams, open-source templates, and research up to **US$100,000 gross revenue per entity** (rolling 12 months, including affiliates), as long as they do not infringe MeebCo corporate marks (for example, do not call a project "The Meebits Game") and do not monetize individual unowned Meebits. Above US$100,000 per entity, written permission from MeebCo (`legal@meebco.com`) is required.
 
 ## Where do the 3D models download from?
 

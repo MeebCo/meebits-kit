@@ -179,12 +179,11 @@ class VIEW3D_PT_meebmouth(bpy.types.Panel):
     def draw(self, context):
         col = self.layout.column(align=True)
         col.label(text="Human Meebits only", icon="INFO")
-        col.label(text="Code & motions are MIT.")
-        col.label(text="Character art is separate:")
-        col.label(text="own the Meebit or hold")
-        col.label(text="permission from its owner.")
-        col.operator("wm.url_open", text="Meebits License Terms", icon="URL").url = (
-            "https://meebits.com/legal/license")
+        col.label(text="Code & motions: MIT.")
+        col.label(text="Public use <= $100K/entity")
+        col.label(text="(no marks / unowned merch).")
+        col.operator("wm.url_open", text="Public & Builder License", icon="URL").url = (
+            "https://meebits.com/legal/public-license")
         col.separator()
         if bpy.app.version < (5, 2, 0):
             col.label(text="Requires Blender 5.2+", icon="INFO")

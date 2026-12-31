@@ -11,7 +11,7 @@ Different 3D character stacks fit different jobs. This table compares **Meebits 
 | **Built-In Coding-Agent Contract & MCP** | `AGENTS.md` + `walter-public` stdio MCP (`mcp.mjs`) | N/A | Community integrations vary | Rarely standardized | Custom integration required |
 | **Built-In Lip Sync** | MeebMouth (Human Meebits, Blender 5.2+) + Walter live runtime | Legacy ARKit blendshapes | Built-in VRM visemes (strong standard) | Rarely included | Audio2Face / Live Link (photoreal) |
 | **Code & Motion License** | MIT (`LICENSE`) | Retired | Usually MIT/CC0 tooling | Varies by model | Proprietary / Unreal EULA |
-| **Character Artwork Rights** | Separate holder license (Builder Licence in preparation, not yet published) | Legacy exports only | Many packs are **CC0** | Check model/service terms | Restricted to Unreal workflows |
+| **Character Artwork Rights** | **Public & Builder License v1.0** (free up to US$100K/entity for games/apps/agents; no corporate-mark infringement or individual unowned monetization) + uncapped Holder License | Legacy exports only | Many packs are CC0 | Check model/service terms | Restricted to Unreal workflows |
 
 ## When to Pick Something Else
 

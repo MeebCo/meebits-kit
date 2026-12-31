@@ -214,24 +214,17 @@ Read [`AGENTS.md`](AGENTS.md) if you are connecting Claude Code, Codex, Cursor, 
 
 ## Rights
 
-**Settled today.** The kit's code, all 122 motions and the MeebMouth node group are under the [MIT licence](LICENSE).
-Use them in commercial work, change them and ship them.
+**Code, motions, and MeebMouth (MIT):** The kit's code, all 122 official motions, and the MeebMouth node group are under the [MIT License](LICENSE). Use them in commercial work, modify them, and ship them.
 
-**The characters are separate.** MIT does not cover the Meebit models or artwork, and unauthorized commercial use of a
-Meebit is prohibited. Today you can use a character if one of these is true:
+**Meebits character artwork (Public & Builder License v1.0 / Holder License):** MIT does not cover Meebit 3D models or artwork. You can use Meebits characters under two separate paths:
 
-- **You own it.** The [holder licence](https://meebits.com/legal/license) covers personal and commercial use of that
-  Meebit, for as long as you hold it.
-- **You have a licence from its holder.** Use the Meebit only as that licence allows.
+- **Holders:** If you hold a Meebit (or hold a written license from its holder), you keep full personal and commercial rights to that Meebit with no revenue cap under the [Meebits Holder License](https://meebits.com/legal/license).
+- **Public & Builders (up to US$100,000 gross revenue per entity):** Anyone may integrate Meebits into games, apps, AI agents, agentic worlds, videos, streams, open-source tools, templates, and research under the [Meebits Public & Builder License v1.0](LICENSE-ART.md) (`https://meebits.com/legal/public-license`), provided you:
+  1. **Do not infringe MeebCo corporate marks** (for example, do not call a project "The Meebits Game" or use MeebCo/Meebits logos; descriptive credit like "Built with Meebits Kit" is permitted).
+  2. **Do not monetize individual Meebits you do not hold** (no single-character merch, paid skins/DLC, raw 3D asset packs, tokens/NFTs, or adopting an unowned Meebit as a company mascot or paid spokesperson). For zero-objection default characters, use MeebCo's Company-Held Safe Harbor cast (`#5061`, `#8614`, `#8473`, `#14155`); verified holder objections on other IDs carry a clean 14-day swap window.
+  3. **Stay at or below US$100,000 gross revenue per entity** (rolling 12 months, including affiliates). Above US$100,000, get written permission (a commercial license) from MeebCo at `legal@meebco.com` within 60 days.
 
-**There are no public use terms yet.** Earlier versions of this README pointed to some. The holder licence page doesn't
-contain any, so please don't rely on that wording.
-
-**What's coming.** MeebCo is preparing a plain-language Builder Licence covering a named cast of company-owned characters,
-so builders can create with them without holding one themselves.
-
-Downloading a model, animating it, converting it or changing it with AI gives you no rights to the artwork. The Meebits
-and MeebCo names and logos are trademarks of MeebCo and are not covered by the MIT licence.
+See [LICENSE-ART.md](LICENSE-ART.md) and [NOTICE](NOTICE) for full terms. The Meebits and MeebCo names and logos are trademarks of The Meebit Company (MeebCo) and are not covered by MIT.
 
 The Earth in the wallpaper capsule uses NASA's Blue Marble, Black Marble and GEBCO relief maps (NASA Visible Earth and
 Earth Observatory). The kit downloads them from NASA. Credit NASA if you share an image that shows the Earth.
